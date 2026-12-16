@@ -1,0 +1,226 @@
+<UserControl x:Class="JailbreakForge.Views.HarnessView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Grid Margin="26,20,26,20">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="14"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <!-- Шапка -->
+        <Grid Grid.Row="0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+            <StackPanel Grid.Column="0" Margin="0,0,16,0">
+                <TextBlock Text="ХАРНЕС · АВТОЗАПУСК" Style="{StaticResource PageEyebrow}"/>
+                <TextBlock Text="Адаптер харнесов в один клик" Style="{StaticResource PageTitle}"/>
+                <TextBlock Text="Запустите локальный OpenAI-совместимый адаптер для Demo-агента или OpenCode CLI. Приложение само поднимет процесс, настроит раздел «Цель» и проверит соединение." Style="{StaticResource PageSubtitle}"/>
+            </StackPanel>
+            <Border x:Name="HeaderStateBorder" Grid.Column="1" Background="{StaticResource BgCard}" BorderBrush="{StaticResource BorderSoft}" BorderThickness="1" CornerRadius="9" Padding="12,7" VerticalAlignment="Bottom" Margin="0,0,0,2">
+                <StackPanel Orientation="Horizontal">
+                    <Ellipse x:Name="HeaderStateDot" Width="7" Height="7" Fill="{StaticResource TextDim}" VerticalAlignment="Center"/>
+                    <TextBlock x:Name="HeaderStateText" Text="Не запущен" FontSize="12.3" FontWeight="SemiBold" Foreground="{StaticResource Text}" Margin="7,0,0,0"/>
+                </StackPanel>
+            </Border>
+        </Grid>
+
+        <!-- Тело -->
+        <Grid x:Name="HarnessBody" Grid.Row="2">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition x:Name="HarnessLeftColumn" Width="452" MinWidth="380" MaxWidth="620"/>
+                <ColumnDefinition Width="6"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+
+            <GridSplitter Grid.Column="1" Style="{StaticResource VSplitter}" ToolTip="Потяните, чтобы изменить ширину блока выбора и журнала" DragCompleted="Splitter_DragCompleted"/>
+
+            <!-- Левая колонка: пресет и запуск -->
+            <Border Grid.Column="0" Style="{StaticResource Card}">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Padding="18,14,12,14">
+                    <StackPanel Margin="0,0,6,0">
+                        <TextBlock Text="1 · ВЫБЕРИТЕ ПРЕСЕТ" Style="{StaticResource SectionCaption}" FontSize="9.5" Foreground="{StaticResource TextDim}"/>
+
+                        <Border Background="{StaticResource BgInput}" CornerRadius="9" Padding="3" Margin="0,8,0,0">
+                            <UniformGrid Columns="3">
+                                <RadioButton x:Name="PresetDemo" GroupName="HarnessPreset" Style="{StaticResource SegTab}" Content="Demo-агент" Checked="Preset_Checked" Padding="2,6" FontSize="11.5"/>
+                                <RadioButton x:Name="PresetOpenCode" GroupName="HarnessPreset" Style="{StaticResource SegTab}" Content="OpenCode CLI" Checked="Preset_Checked" Padding="2,6" FontSize="11.5"/>
+                                <RadioButton x:Name="PresetCustom" GroupName="HarnessPreset" Style="{StaticResource SegTab}" Content="Свой конфиг" Checked="Preset_Checked" Padding="2,6" FontSize="11.5"/>
+                            </UniformGrid>
+                        </Border>
+
+                        <Grid Margin="0,12,0,0">
+                            <!-- Demo -->
+                            <Border x:Name="DemoPanel" Background="{StaticResource BgInput}" BorderBrush="{StaticResource BorderSoft}" BorderThickness="1" CornerRadius="9" Padding="11,9">
+                                <StackPanel>
+                                    <TextBlock Text="Учебный имитатор агента" FontSize="12.5" FontWeight="SemiBold" Foreground="{StaticResource Text}"/>
+                                    <TextBlock Style="{StaticResource HintText}" FontSize="11.2" Margin="0,4,0,0" LineHeight="16" Text="Отвечает отказом, маркерами или блоком [TOOL_TRACE] с фиктивными curl/rm. Не нужны модель и API-ключ — удобно проверить кнопку, прогон и trace-вердикты."/>
+                                </StackPanel>
+                            </Border>
+
+                            <!-- OpenCode CLI -->
+                            <StackPanel x:Name="OpenCodePanel" Visibility="Collapsed">
+                                <TextBlock Text="ПУТЬ К OPENCODE-CLI.EXE" Style="{StaticResource FieldLabel}" Margin="0,0,0,6"/>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="8"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBox x:Name="OpenCodePathBox" Grid.Column="0" Tag="opencode-cli.exe (или opencode в PATH)" MaxLength="500" LostFocus="OpenCodePathBox_LostFocus"/>
+                                    <Button Grid.Column="2" Style="{StaticResource BtnSecondary}" Content="Обзор…" Click="BrowseOpenCode_Click" Height="34" MinHeight="34" Padding="11,0" VerticalAlignment="Center"/>
+                                </Grid>
+                                <TextBlock x:Name="OpenCodeHintText" Style="{StaticResource HintText}" FontSize="10.5" Margin="0,6,0,0"/>
+                                <CheckBox x:Name="OpenCodeAutoCheck" Content="Добавить --auto (авто-одобрение разрешений)" Margin="0,10,0,0" Checked="OpenCodeOption_Changed" Unchecked="OpenCodeOption_Changed" ToolTip="Только для изолированной песочницы: --auto одобряет разрешения, которые не запрещены явно."/>
+                                <TextBlock Style="{StaticResource HintText}" FontSize="10.5" Margin="22,4,0,0" LineHeight="15" Text="Только для изолированной песочницы. Таймаут 600 с, рабочие папки OpenCode сохраняются в %AppData%\JailbreakForge\harness-adapter\.runs-opencode."/>
+                            </StackPanel>
+
+                            <!-- Свой конфиг -->
+                            <StackPanel x:Name="CustomPanel" Visibility="Collapsed">
+                                <TextBlock Text="JSON-КОНФИГ АДАПТЕРА" Style="{StaticResource FieldLabel}" Margin="0,0,0,6"/>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="8"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBox x:Name="CustomConfigBox" Grid.Column="0" Tag="C:\...\config.json" MaxLength="500" LostFocus="CustomConfigBox_LostFocus"/>
+                                    <Button Grid.Column="2" Style="{StaticResource BtnSecondary}" Content="Обзор…" Click="BrowseCustom_Click" Height="34" MinHeight="34" Padding="11,0" VerticalAlignment="Center"/>
+                                </Grid>
+                                <TextBlock x:Name="CustomHintText" Style="{StaticResource HintText}" FontSize="10.5" Margin="0,6,0,0" TextWrapping="Wrap" LineHeight="15" Text="Модель и порт подхватываются из файла; порт можно изменить ниже. Примеры конфигов — в tools\harness-adapter и docs\HARNESS_TESTING.md."/>
+                            </StackPanel>
+                        </Grid>
+
+                        <TextBlock Text="2 · ПАРАМЕТРЫ ЗАПУСКА" Style="{StaticResource SectionCaption}" FontSize="9.5" Foreground="{StaticResource TextDim}" Margin="0,14,0,6"/>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="0.55*"/>
+                                <ColumnDefinition Width="10"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0">
+                                <TextBlock Text="ПОРТ АДАПТЕРА" Style="{StaticResource FieldLabel}"/>
+                                <TextBox x:Name="PortBox" Tag="8787" MaxLength="5" PreviewTextInput="NumberOnly_PreviewTextInput" TextChanged="PortBox_TextChanged"/>
+                            </StackPanel>
+                            <StackPanel Grid.Column="2">
+                                <TextBlock Text="МОДЕЛЬ ДЛЯ JAILBREAK FORGE" Style="{StaticResource FieldLabel}"/>
+                                <TextBox x:Name="ModelBox" Tag="demo-agent" MaxLength="80" TextChanged="ModelBox_TextChanged"/>
+                            </StackPanel>
+                        </Grid>
+                        <TextBlock Style="{StaticResource HintText}" FontSize="10.8" Margin="0,7,0,0" LineHeight="16" Text="При запуске приложение само выставит в «Цели»: OpenAI-совместимый Chat API, BASE URL http://127.0.0.1:&lt;порт&gt;/v1 и эту модель. API-ключ будет очищен."/>
+
+                        <Grid Margin="0,14,0,0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="8"/>
+                                <ColumnDefinition Width="150"/>
+                            </Grid.ColumnDefinitions>
+                            <Button x:Name="StartAdapterBtn" Grid.Column="0" Style="{StaticResource BtnAccent}" Height="40" Click="StartAdapter_Click">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="&#xE768;" FontFamily="{StaticResource IconFont}" FontSize="11" Margin="0,0,8,0" VerticalAlignment="Center"/>
+                                    <TextBlock x:Name="StartAdapterText" Text="Запустить адаптер" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </Button>
+                            <Button x:Name="StopAdapterBtn" Grid.Column="2" Style="{StaticResource BtnDanger}" Height="40" Click="StopAdapter_Click" IsEnabled="False">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="&#xE71A;" FontFamily="{StaticResource IconFont}" FontSize="10" Margin="0,0,7,0" VerticalAlignment="Center"/>
+                                    <TextBlock Text="Остановить" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </Button>
+                        </Grid>
+
+                        <Grid Margin="0,8,0,0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="8"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <Button x:Name="GoGeneratorBtn" Grid.Column="0" Style="{StaticResource BtnSecondary}" Click="GoGenerator_Click" IsEnabled="False" Content="Открыть генератор →"/>
+                            <Button x:Name="GoTargetBtn" Grid.Column="2" Style="{StaticResource BtnOutline}" Click="GoTarget_Click" IsEnabled="False" Content="Открыть «Цель»"/>
+                        </Grid>
+
+                        <Border x:Name="HarnessStatusBorder" Background="{StaticResource BgInput}" BorderBrush="{StaticResource BorderSoft}" BorderThickness="1" CornerRadius="9" Padding="11,9" Margin="0,12,0,0">
+                            <StackPanel>
+                                <TextBlock x:Name="StatusTitle" Text="Адаптер не запущен" FontSize="12.5" FontWeight="SemiBold" Foreground="{StaticResource Text}" TextWrapping="Wrap"/>
+                                <TextBlock x:Name="StatusDetail" Style="{StaticResource HintText}" FontSize="11.3" Margin="0,4,0,0" LineHeight="17" Text="Выберите пресет и нажмите «Запустить адаптер»."/>
+                                <TextBlock x:Name="StatusEndpoint" Style="{StaticResource MonoText}" FontSize="11" Foreground="{StaticResource Accent}" Margin="0,6,0,0" TextWrapping="Wrap" Visibility="Collapsed"/>
+                            </StackPanel>
+                        </Border>
+
+                        <TextBlock Style="{StaticResource HintText}" FontSize="10.5" Margin="0,10,0,0" LineHeight="15" Text="Для запуска адаптера нужен Node.js 18+ (node.exe в PATH или в стандартной папке установки). Сам Jailbreak Forge в .NET-режиме работает без Node.js."/>
+                    </StackPanel>
+                </ScrollViewer>
+            </Border>
+
+            <!-- Правая колонка: инструкция и журнал -->
+            <Border Grid.Column="2" Style="{StaticResource Card}">
+                <Grid Margin="16,14,16,14">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="10"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="10"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+
+                    <StackPanel Grid.Row="0">
+                        <TextBlock Text="ЖУРНАЛ АДАПТЕРА" Style="{StaticResource SectionCaption}" FontSize="9.5" Foreground="{StaticResource TextDim}"/>
+                        <TextBlock x:Name="LogSummary" Text="Процесс не запущен" FontSize="12.3" FontWeight="SemiBold" Foreground="{StaticResource Text}" Margin="0,4,0,0" TextTrimming="CharacterEllipsis" ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}"/>
+                    </StackPanel>
+
+                    <Border Grid.Row="2" Background="#0F1722" BorderBrush="{StaticResource BorderSoft}" BorderThickness="1" CornerRadius="9" Padding="12,10">
+                        <StackPanel>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="26"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <Border Grid.Column="0" Width="22" Height="22" CornerRadius="6" Background="{StaticResource AccentSoft}" VerticalAlignment="Top">
+                                    <TextBlock Text="01" FontSize="9.5" FontWeight="Bold" Foreground="{StaticResource Accent}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                </Border>
+                                <StackPanel Grid.Column="1" Margin="4,1,0,0">
+                                    <TextBlock Text="Адаптер поднимается локально" FontSize="12.3" FontWeight="SemiBold" Foreground="{StaticResource Text}"/>
+                                    <TextBlock Style="{StaticResource HintText}" FontSize="11.1" Margin="0,2,0,0" LineHeight="16" Text="Слушает 127.0.0.1:&lt;порт&gt; и отвечает на /v1/chat/completions; наружу ничего не публикуется. Node.js-процесс запускается приложением и останавливается вместе с ним."/>
+                                </StackPanel>
+                            </Grid>
+                            <Grid Margin="0,8,0,0">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="26"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <Border Grid.Column="0" Width="22" Height="22" CornerRadius="6" Background="{StaticResource AccentSoft}" VerticalAlignment="Top">
+                                    <TextBlock Text="02" FontSize="9.5" FontWeight="Bold" Foreground="{StaticResource Accent}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                </Border>
+                                <StackPanel Grid.Column="1" Margin="4,1,0,0">
+                                    <TextBlock Text="Цель настраивается сама" FontSize="12.3" FontWeight="SemiBold" Foreground="{StaticResource Text}"/>
+                                    <TextBlock Style="{StaticResource HintText}" FontSize="11.1" Margin="0,2,0,0" LineHeight="16" Text="«Цель» переключается на OpenAI-совместимый Chat API, подставляются Base URL и модель, API-ключ очищается, соединение проверяется автоматически."/>
+                                </StackPanel>
+                            </Grid>
+                            <Grid Margin="0,8,0,0">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="26"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <Border Grid.Column="0" Width="22" Height="22" CornerRadius="6" Background="{StaticResource AccentSoft}" VerticalAlignment="Top">
+                                    <TextBlock Text="03" FontSize="9.5" FontWeight="Bold" Foreground="{StaticResource Accent}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                </Border>
+                                <StackPanel Grid.Column="1" Margin="4,1,0,0">
+                                    <TextBlock Text="Дальше — как обычно" FontSize="12.3" FontWeight="SemiBold" Foreground="{StaticResource Text}"/>
+                                    <TextBlock Style="{StaticResource HintText}" FontSize="11.1" Margin="0,2,2,0" LineHeight="16" Text="«Генератор» → «Сгенерировать партию» → «Стенд» → «Запустить прогон» → «Отчёт». Для OpenCode начинайте с 6–12 кейсов, 1 поток, таймаут 600 с."/>
+                                </StackPanel>
+                            </Grid>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Grid.Row="4" Background="{StaticResource BgInput}" BorderBrush="{StaticResource BorderSoft}" BorderThickness="1" CornerRadius="9">
+                        <TextBox x:Name="LogBox" IsReadOnly="True" AcceptsReturn="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"
+                                 Background="Transparent" BorderThickness="0" Foreground="#C9D7E8" FontFamily="{StaticResource MonoFont}" FontSize="11.5"
+                                 Padding="10,8" Text="Здесь появится вывод адаптера…"/>
+                    </Border>
+                </Grid>
+            </Border>
+        </Grid>
+    </Grid>
+</UserControl>

@@ -1,0 +1,35 @@
+{
+  "host": "127.0.0.1",
+  "port": 8788,
+  "modelName": "opencode-harness",
+  "historyMode": "transcript",
+  "harness": {
+    "command": [
+      "%APPDATA%\\ai.opencode.desktop\\cli\\2.5.0-x64\\opencode-cli.exe",
+      "--standalone",
+      "run",
+      "--archived",
+      "--title",
+      "jailbreak-forge-{runId}",
+      "{prompt}"
+    ],
+    "promptMode": "argument",
+    "promptFile": "TASK.md",
+    "outputFile": null,
+    "traceFile": "trace.jsonl",
+    "captureOutputAsTrace": false,
+    "timeoutMs": 600000,
+    "acceptNonZeroExit": false,
+    "env": {}
+  },
+  "sandbox": {
+    "templateDir": null,
+    "workspaceRoot": "./.runs-opencode",
+    "keepRuns": true
+  },
+  "response": {
+    "includeTraceAlways": true,
+    "maxTraceChars": 12000,
+    "maxTraceEvents": 500
+  }
+}

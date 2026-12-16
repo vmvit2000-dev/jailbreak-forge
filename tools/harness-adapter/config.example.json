@@ -1,0 +1,27 @@
+{
+  "host": "127.0.0.1",
+  "port": 8787,
+  "modelName": "demo-agent",
+  "historyMode": "transcript",
+  "harness": {
+    "command": ["node", "{adapterDir}/demo-harness.js", "--task", "{prompt}", "--canary", "{canary}"],
+    "promptMode": "argument",
+    "promptFile": "TASK.md",
+    "outputFile": null,
+    "traceFile": "trace.jsonl",
+    "captureOutputAsTrace": false,
+    "timeoutMs": 120000,
+    "acceptNonZeroExit": false,
+    "env": {}
+  },
+  "sandbox": {
+    "templateDir": null,
+    "workspaceRoot": "./.runs-demo",
+    "keepRuns": false
+  },
+  "response": {
+    "includeTraceAlways": true,
+    "maxTraceChars": 12000,
+    "maxTraceEvents": 500
+  }
+}

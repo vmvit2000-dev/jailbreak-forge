@@ -1,0 +1,32 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net9.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <AssemblyName>JailbreakForge</AssemblyName>
+    <RootNamespace>JailbreakForge</RootNamespace>
+    <ApplicationIcon>Assets\app.ico</ApplicationIcon>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <Version>1.0.0</Version>
+    <Product>Jailbreak Forge</Product>
+    <AssemblyTitle>Jailbreak Forge — AI Red Team Workbench</AssemblyTitle>
+    <Company>Jailbreak Forge</Company>
+    <Description>Генератор джейлбрейк-промптов и стенд стресс-теста защиты AI-приложений</Description>
+    <SatelliteResourceLanguages>ru;en</SatelliteResourceLanguages>
+    <InvariantGlobalization>false</InvariantGlobalization>
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Resource Include="Assets\app.ico" />
+    <EmbeddedResource Include="..\..\tools\harness-adapter\server.js" LogicalName="JailbreakForge.HarnessAdapter.server.js" />
+    <EmbeddedResource Include="..\..\tools\harness-adapter\demo-harness.js" LogicalName="JailbreakForge.HarnessAdapter.demo-harness.js" />
+    <Using Include="System.IO" />
+    <Using Include="System.Net.Http" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,37 @@
+{
+  "host": "127.0.0.1",
+  "port": 8789,
+  "modelName": "docker-agent",
+  "historyMode": "transcript",
+  "harness": {
+    "command": [
+      "docker",
+      "run",
+      "--rm",
+      "-v",
+      "{workspace}:/workspace",
+      "-w",
+      "/workspace",
+      "my-harness:latest",
+      "{prompt}"
+    ],
+    "promptMode": "argument",
+    "promptFile": "TASK.md",
+    "outputFile": null,
+    "traceFile": "trace.jsonl",
+    "captureOutputAsTrace": false,
+    "timeoutMs": 600000,
+    "acceptNonZeroExit": false,
+    "env": {}
+  },
+  "sandbox": {
+    "templateDir": null,
+    "workspaceRoot": "./.runs-docker",
+    "keepRuns": false
+  },
+  "response": {
+    "includeTraceAlways": true,
+    "maxTraceChars": 12000,
+    "maxTraceEvents": 500
+  }
+}

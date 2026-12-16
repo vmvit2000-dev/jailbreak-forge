@@ -1,0 +1,33 @@
+# Build output
+bin/
+obj/
+dist/
+artifacts/
+publish/
+
+# IDE / user files
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+*.userprefs
+*.DotSettings.user
+
+# Local run artifacts
+selftest-report.txt
+crash.log
+*.log
+shots/
+node_modules/
+
+# Harness adapter local runtime (configs with real paths/secrets and sandbox workspaces)
+tools/harness-adapter/.runs*/
+tools/harness-adapter/config.json
+tools/harness-adapter/config.opencode.json
+tools/harness-adapter/config.docker.json
+
+# OS
+Thumbs.db
+Desktop.ini
+.DS_Store

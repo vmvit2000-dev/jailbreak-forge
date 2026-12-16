@@ -1,0 +1,92 @@
+name: Build & Release
+
+on:
+  push:
+    branches: [ main, master ]
+    tags: [ 'v*' ]
+  pull_request:
+    branches: [ main, master ]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    name: Build, self-test and package (win-x64)
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 9
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '9.0.x'
+
+      - name: Build (Release)
+        run: dotnet build src/JailbreakForge/JailbreakForge.csproj -c Release --nologo
+
+      - name: Publish single-file self-contained exe
+        run: dotnet publish src/JailbreakForge/JailbreakForge.csproj -p:PublishProfile=win-x64 -o dist --nologo
+
+      - name: Self-test (91 checks)
+        shell: pwsh
+        run: |
+          $exe = (Resolve-Path "dist/JailbreakForge.exe").Path
+          $report = Join-Path $env:RUNNER_TEMP "selftest-report.txt"
+          $p = Start-Process -FilePath $exe -ArgumentList "--selftest", "`"$report`"" -Wait -PassThru
+          if (-not (Test-Path -LiteralPath $report)) { throw "Self-test report was not created: $report" }
+          Get-Content -LiteralPath $report -Encoding UTF8 | Select-Object -Last 6
+          if ($p.ExitCode -ne 0) {
+            Get-Content -LiteralPath $report -Encoding UTF8 | Select-String '^\[FAIL\]'
+            throw "Self-test failed with exit code $($p.ExitCode)"
+          }
+
+      - name: Harness adapter integration test (10 checks)
+        run: node tools/harness-adapter/test.js
+
+      - name: Upload executable artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: JailbreakForge-win-x64
+          path: dist/JailbreakForge.exe
+          if-no-files-found: error
+
+      - name: Upload self-test report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: selftest-report
+          path: ${{ runner.temp }}/selftest-report.txt
+          if-no-files-found: ignore
+
+      - name: Generate SHA-256 checksum
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: pwsh
+        run: |
+          $hash = (Get-FileHash -LiteralPath "dist/JailbreakForge.exe" -Algorithm SHA256).Hash.ToLowerInvariant()
+          "$hash  JailbreakForge.exe" | Set-Content -LiteralPath "dist/JailbreakForge.exe.sha256" -Encoding ascii
+          Write-Host "SHA256: $hash"
+
+      - name: Create GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          name: Jailbreak Forge ${{ github.ref_name }}
+          generate_release_notes: true
+          files: |
+            dist/JailbreakForge.exe
+            dist/JailbreakForge.exe.sha256
+          body: |
+            ## Jailbreak Forge ${{ github.ref_name }}
+
+            Portable Windows x64 build (single-file, self-contained, .NET 9 is **not** required).
+
+            - `JailbreakForge.exe` — ready-to-run application
+            - `JailbreakForge.exe.sha256` — SHA-256 checksum
+
+            Built-in self-test: `JailbreakForge.exe --selftest report.txt` (91 checks).
+            Harness adapter: `tools/harness-adapter` + integration test (`node tools/harness-adapter/test.js`, 10 checks).
+
+            > Authorized security testing only. See the README for scope, methodology and limitations.

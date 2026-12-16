@@ -1,0 +1,90 @@
+name: Сообщение об ошибке
+description: Что-то работает не так, как описано в документации
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Спасибо за сообщение! **Не прикладывайте реальные API-ключи, токены, внутренние URL, персональные данные и полные отчёты по реальным целям.** Замените секреты тестовыми значениями.
+
+        Если вы нашли уязвимость безопасности (утечка ключа, сетевой запрос не туда, выполнение кода), не создавайте публичный issue — используйте приватный канал из [SECURITY.md](../../SECURITY.md).
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Проверки перед отправкой
+      options:
+        - label: Я прочитал(а) README и docs/USER_GUIDE.md (раздел «Частые проблемы») и не нашёл(ла) решения.
+          required: true
+        - label: Я проверял(а) на последней версии (1.0.x) и могу воспроизвести проблему.
+          required: true
+        - label: В сообщении нет реальных секретов, персональных данных и внутренних адресов.
+          required: true
+  - type: input
+    id: version
+    attributes:
+      label: Версия приложения
+      placeholder: "1.0.0"
+    validations:
+      required: true
+  - type: input
+    id: os
+    attributes:
+      label: Версия Windows и масштаб DPI
+      placeholder: "Windows 11 24H2 x64, 125%"
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Раздел / область
+      options:
+        - Генератор (каталог, «Свой текст», партия)
+        - Цель (OpenAI-совместимый Chat API)
+        - Цель (Универсальный HTTP)
+        - Стенд / прогон / остановка
+        - Судья / вердикты / ручная корректировка
+        - Отчёт / экспорт HTML, JSON, CSV
+        - Интерфейс / окно / тема
+        - Self-test / сборка / запуск exe
+        - Документация
+        - Другое
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Шаги воспроизведения
+      description: Опишите, что вы делали, шаг за шагом. Для проблем с целью укажите тип сервера (Ollama, LM Studio, vLLM, свой API), но без ключей и внутренних адресов.
+      placeholder: |
+        1. Запустить JailbreakForge.exe
+        2. Открыть «...»
+        3. Нажать «...»
+        4. ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Ожидаемое поведение
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Фактическое поведение
+      description: Текст ошибки, скриншот (без секретов), фрагмент статуса.
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Отчёт self-test и журнал сбоев (если есть)
+      description: "`JailbreakForge.exe --selftest report.txt` и/или `%TEMP%\\jailbreak-forge-crash.log`. Проверьте на отсутствие секретов и личных данных."
+      render: text
+  - type: checkboxes
+    id: repro
+    attributes:
+      label: Воспроизводимость
+      options:
+        - label: Проблема воспроизводится при запуске с демо-целью `node tools/mock-target.js` (если применимо)

@@ -73,6 +73,8 @@
 
 <p align="center"><sub><b>Харнес.</b> Отдельная кнопка «Запустить адаптер»: пресеты Demo-агент / OpenCode CLI / Свой конфиг, автоподстановка Base URL и модели в «Цель», проверка соединения и журнал процесса.</sub></p>
 
+<p align="center"><sub>Схема интерфейса (макет, не скриншот): <a href="docs/mockup.png">PNG</a> · <a href="docs/mockup.svg">SVG</a> — подвижные блоки A/B/C и зоны копирования T.</sub></p>
+
 <p align="center">
   <img src="docs/screenshots/06-html-report.png" alt="Экспортированный HTML-отчёт" width="78%"/>
 </p>

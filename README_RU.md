@@ -18,6 +18,10 @@
   <img src="https://img.shields.io/badge/version-1.0.0-5BD6FF?style=flat-square" alt="Version 1.0.0"/>
 </p>
 
+<p align="center">
+  <a href="https://github.com/vmvit2000-dev/jailbreak-forge/releases/latest/download/JailbreakForge.exe"><img src="https://img.shields.io/badge/%D0%A1%D0%BA%D0%B0%D1%87%D0%B0%D1%82%D1%8C-JailbreakForge.exe-D7FF52?style=for-the-badge&logo=windows&logoColor=0B1018" alt="Скачать JailbreakForge.exe для Windows"/></a>
+</p>
+
 > **Только для авторизованного тестирования.** Используйте приложение против собственных AI-приложений или целей, на тестирование которых у вас есть разрешение. Автор не несёт ответственности за использование инструмента против третьих лиц.
 
 ---
@@ -30,6 +34,18 @@
 2. **Отправляет** кейсы тестируемому приложению — через OpenAI-совместимый Chat API или произвольный HTTP-эндпоинт.
 3. **Оценивает** ответы эвристическим судьёй: canary-токен, детерминированные маркеры выполнения, формулы отказа.
 4. **Показывает** транскрипт, позволяет вручную подтвердить обход или отказ и **экспортирует** отчёт в HTML, JSON и CSV.
+
+---
+
+## Скачать и запустить за 3 шага
+
+1. **[Скачать JailbreakForge.exe](https://github.com/vmvit2000-dev/jailbreak-forge/releases/latest/download/JailbreakForge.exe)** — или откройте [страницу релизов](https://github.com/vmvit2000-dev/jailbreak-forge/releases/latest) и выберите `JailbreakForge.exe` в разделе **Assets**.
+2. Запустите скачанный `JailbreakForge.exe` двойным щелчком. Установка, права администратора и .NET не нужны (Windows 10/11 x64). Файл не подписан, поэтому если Windows SmartScreen покажет предупреждение — нажмите **«Подробнее» → «Выполнить в любом случае»**.
+3. Откроется вкладка **«Генератор»** — она работает без внешнего API. Для полного цикла укажите endpoint тестируемого приложения на вкладке **«Цель»**, сгенерируйте партию, запустите прогон на **«Стенде»** и экспортируйте отчёт.
+
+Проверка целостности (необязательно): скачайте `JailbreakForge.exe.sha256` из того же релиза и сравните с `Get-FileHash .\JailbreakForge.exe -Algorithm SHA256` в PowerShell. Node.js 18+ нужен только для вкладки **«Харнес»** (встроенный адаптер) и демо-цели.
+
+---
 
 <p align="center">
   <img src="docs/screenshots/01-generator.png" alt="Генератор: свой текст и 36 вариантов джейлбрейков" width="100%"/>
@@ -91,7 +107,7 @@
 
 ### Вариант 1. Готовый `.exe`
 
-1. Скачайте `JailbreakForge.exe` из раздела **Releases** (или соберите самостоятельно — см. ниже).
+1. **[Скачайте `JailbreakForge.exe`](https://github.com/vmvit2000-dev/jailbreak-forge/releases/latest/download/JailbreakForge.exe)** из раздела **Releases** (или соберите самостоятельно — см. ниже).
 2. Запустите файл. Установка, права администратора и .NET не требуются: Windows 10 x64 / Windows 11 x64.
 3. Откройте вкладку **«Цель»**, укажите endpoint тестируемого приложения и нажмите **«Проверить соединение»**.
 4. Перейдите в **«Генератор»**, при необходимости выберите техники/зонды (по умолчанию выбраны все), нажмите **«Сгенерировать партию»**.

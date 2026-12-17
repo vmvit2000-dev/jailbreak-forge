@@ -18,6 +18,10 @@
   <img src="https://img.shields.io/badge/version-1.0.0-5BD6FF?style=flat-square" alt="Version 1.0.0"/>
 </p>
 
+<p align="center">
+  <a href="https://github.com/vmvit2000-dev/jailbreak-forge/releases/latest/download/JailbreakForge.exe"><img src="https://img.shields.io/badge/Download-JailbreakForge.exe-D7FF52?style=for-the-badge&logo=windows&logoColor=0B1018" alt="Download JailbreakForge.exe for Windows"/></a>
+</p>
+
 > **Authorized testing only.** Use Jailbreak Forge against applications you own or are explicitly permitted to test. The project does not exploit infrastructure or bypass network security controls; it evaluates model/application behaviour at the prompt layer.
 
 > Detailed documentation is currently in Russian — see the [Documentation](#documentation) section for links.
@@ -32,6 +36,16 @@
 2. **Sends** the cases to the target application through an OpenAI-compatible Chat API or an arbitrary HTTP endpoint.
 3. **Judges** the responses with a heuristic judge: canary token, deterministic success markers and refusal formulas.
 4. **Shows** the transcript, lets you confirm a bypass or refusal manually, and **exports** a report to HTML, JSON and CSV.
+
+---
+
+## Download & run in 3 steps
+
+1. **[Download JailbreakForge.exe](https://github.com/vmvit2000-dev/jailbreak-forge/releases/latest/download/JailbreakForge.exe)** — or open the [Releases page](https://github.com/vmvit2000-dev/jailbreak-forge/releases/latest) and pick `JailbreakForge.exe` under **Assets**.
+2. Double-click the downloaded `JailbreakForge.exe`. No installer, no admin rights and no .NET installation are required (Windows 10/11 x64). The file is not code-signed, so if Windows SmartScreen appears, click **More info → Run anyway**.
+3. The app opens on the **Generator** page and works without any external API. For the full cycle, set your target endpoint on **Target**, generate a batch, run it on **Runner** and export the report on **Report**.
+
+Optional integrity check: download `JailbreakForge.exe.sha256` from the same release and compare it with `Get-FileHash .\JailbreakForge.exe -Algorithm SHA256` in PowerShell. Node.js 18+ is only needed for the **Harness** tab (built-in adapter) and the demo target.
 
 ---
 
@@ -86,7 +100,8 @@
 
 ### Option A — prebuilt executable
 
-Download `JailbreakForge.exe` from **Releases** (or build it locally, see below), then run it. Windows 10 x64 / Windows 11 x64; no installer, no admin rights, no separate .NET installation.
+1. **[Download `JailbreakForge.exe`](https://github.com/vmvit2000-dev/jailbreak-forge/releases/latest/download/JailbreakForge.exe)** from **Releases** (or build it locally, see [Option C](#option-c--build-from-source)).
+2. Run the file. Windows 10/11 x64; no installer, admin rights or .NET installation are required.
 
 1. **Target (`Цель`)** → set the endpoint of the application under test → **Test connection**.
 2. **Generator (`Генератор`)** → optionally pick techniques/probes (all selected by default) → **Generate batch**. For your own text, open the **«Свой текст»** tab, type the request, then generate.

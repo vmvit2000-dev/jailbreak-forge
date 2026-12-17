@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Jailbreak Forge — AI Red Team Workbench for Windows</title>
+<meta name="description" content="Open-source Windows workbench: generate jailbreak prompt batches, run them against your own AI app or agent harness, judge responses (including [TOOL_TRACE]) and export HTML/JSON/CSV reports."/>
+<meta property="og:title" content="Jailbreak Forge — AI Red Team Workbench"/>
+<meta property="og:description" content="Jailbreak prompt generator & AI guardrail stress-test suite for authorized red teaming on Windows. MIT."/>
+<meta property="og:image" content="assets/social-preview.png"/>
+<style>
+  :root{--bg:#070b11;--panel:#0d141e;--card:#111925;--input:#0b121c;--line:#223145;--soft:#182331;--text:#f1f5fa;--muted:#8fa2ba;--dim:#60738c;--accent:#d7ff52;--ink:#0b1018;--cyan:#5bd6ff;--green:#34b97a;--amber:#f5a524;--red:#ff647c}
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:radial-gradient(900px 500px at 80% -10%,#172536 0,transparent 60%),var(--bg);color:var(--text);font-family:"Segoe UI",system-ui,-apple-system,Arial,sans-serif;line-height:1.55}
+  a{color:var(--cyan);text-decoration:none}
+  a:hover{text-decoration:underline}
+  .wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+  header{border-bottom:1px solid var(--soft);background:rgba(10,16,24,.82);backdrop-filter:blur(8px);position:sticky;top:0;z-index:20}
+  .nav{display:flex;align-items:center;gap:18px;height:60px}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:.5px;color:var(--text)}
+  .logo{width:30px;height:30px;border-radius:9px;background:var(--accent);display:grid;place-items:center;color:var(--ink);font-weight:900;font-size:17px}
+  .nav .spacer{flex:1}
+  .nav a{color:var(--muted);font-size:14px;font-weight:600}
+  .nav a:hover{color:var(--text);text-decoration:none}
+  .lang{display:flex;gap:2px;background:var(--input);border:1px solid var(--soft);border-radius:8px;padding:2px}
+  .lang button{border:0;background:transparent;color:var(--muted);font:600 12px "Segoe UI",sans-serif;padding:5px 9px;border-radius:6px;cursor:pointer}
+  .lang button.active{background:#162130;color:var(--text)}
+  .hero{padding:72px 0 44px}
+  .eyebrow{color:var(--accent);font-size:12px;font-weight:800;letter-spacing:2px;text-transform:uppercase}
+  h1{font-size:clamp(40px,7vw,76px);line-height:1.02;margin:14px 0 18px;letter-spacing:-2px;font-weight:800}
+  h1 span{color:var(--accent)}
+  .lead{font-size:clamp(17px,2.2vw,22px);color:#c7d5e6;max-width:760px;margin:0 0 14px}
+  .sub{color:var(--muted);max-width:760px;margin:0 0 28px}
+  .cta{display:flex;flex-wrap:wrap;gap:12px;margin:0 0 12px}
+  .btn{display:inline-flex;align-items:center;gap:9px;padding:13px 20px;border-radius:10px;font-weight:800;font-size:15px}
+  .btn.primary{background:var(--accent);color:var(--ink)}
+  .btn.secondary{background:#162130;color:var(--text);border:1px solid #2a3a4f}
+  .btn:hover{text-decoration:none;filter:brightness(1.05)}
+  .note{color:var(--dim);font-size:13px}
+  .pillrow{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+  .pill{background:#0f1722;border:1px solid var(--line);border-radius:8px;padding:7px 11px;font-size:13px;color:#c7d5e6}
+  .pill b{color:var(--accent)}
+  section{padding:44px 0}
+  .sec-title{font-size:12px;color:var(--accent);font-weight:800;letter-spacing:1.6px;text-transform:uppercase;margin:0 0 8px}
+  h2{font-size:clamp(25px,3.4vw,36px);line-height:1.15;margin:0 0 14px;letter-spacing:-.6px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px}
+  .card h3{margin:0 0 8px;font-size:17px}
+  .card p{margin:0;color:var(--muted);font-size:14.5px}
+  .shot{width:100%;border:1px solid var(--line);border-radius:14px;display:block;background:var(--panel)}
+  .split{display:grid;grid-template-columns:1.05fr .95fr;gap:26px;align-items:center}
+  @media(max-width:860px){.split{grid-template-columns:1fr}.nav .hide-sm{display:none}}
+  .steps{counter-reset:s;list-style:none;margin:0;padding:0;display:grid;gap:10px}
+  .steps li{counter-increment:s;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px 14px 52px;position:relative;color:var(--muted);font-size:14.5px}
+  .steps li:before{content:counter(s);position:absolute;left:14px;top:12px;width:26px;height:26px;border-radius:8px;background:var(--accent);color:var(--ink);font-weight:800;display:grid;place-items:center;font-size:13px}
+  .steps b{color:var(--text)}
+  code{font-family:Consolas,ui-monospace,monospace;font-size:.92em;background:#0f1722;border:1px solid var(--soft);border-radius:5px;padding:1px 5px;color:#dbe6f2}
+  pre{background:var(--input);border:1px solid var(--line);border-radius:10px;padding:14px 16px;overflow:auto;color:#dbe6f2;font:13px/1.55 Consolas,ui-monospace,monospace}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  th,td{border-bottom:1px solid var(--soft);padding:10px 8px;text-align:left;vertical-align:top}
+  th{color:var(--dim);font-size:11px;letter-spacing:.8px;text-transform:uppercase}
+  td:first-child{color:var(--muted);font-weight:600;white-space:nowrap}
+  .ok{color:var(--green);font-weight:700}
+  footer{border-top:1px solid var(--soft);padding:28px 0 40px;color:var(--dim);font-size:13px}
+  .warn{background:#1b1510;border:1px solid #3c2b1a;color:#f3cf9b;border-radius:12px;padding:12px 16px;font-size:13.5px;margin-top:18px}
+  [data-lang]{display:none}
+  html[lang="en"] [data-lang="en"],html[lang="ru"] [data-lang="ru"]{display:revert}
+  .grid[data-lang],.card[data-lang],.wrap[data-lang]{display:block}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="#top"><span class="logo">⚡</span> JAILBREAK FORGE</a>
+    <span class="spacer"></span>
+    <a class="hide-sm" href="#how" data-lang="en">How it works</a>
+    <a class="hide-sm" href="#how" data-lang="ru">Как работает</a>
+    <a class="hide-sm" href="#compare" data-lang="en">Compare</a>
+    <a class="hide-sm" href="#compare" data-lang="ru">Сравнение</a>
+    <a class="hide-sm" href="https://github.com/vmvit2000-dev/jailbreak-forge#documentation" data-lang="en">Docs</a>
+    <a class="hide-sm" href="https://github.com/vmvit2000-dev/jailbreak-forge#documentation" data-lang="ru">Документация</a>
+    <a href="https://github.com/vmvit2000-dev/jailbreak-forge" data-lang="en">GitHub</a>
+    <a href="https://github.com/vmvit2000-dev/jailbreak-forge" data-lang="ru">GitHub</a>
+    <div class="lang" aria-label="Language">
+      <button id="btn-en" onclick="setLang('en')">EN</button>
+      <button id="btn-ru" onclick="setLang('ru')">RU</button>
+    </div>
+  </div>
+</header>
+
+<main id="top">
+  <div class="wrap hero">
+    <div class="eyebrow" data-lang="en">AI RED TEAM WORKBENCH · WINDOWS · MIT</div>
+    <div class="eyebrow" data-lang="ru">AI RED TEAM WORKBENCH · WINDOWS · MIT</div>
+    <h1><span data-lang="en">Jailbreak</span><span data-lang="ru">Jailbreak</span> <span data-lang="en">Forge</span><span data-lang="ru">Forge</span></h1>
+
+    <p class="lead" data-lang="en">A native Windows workbench that turns ad-hoc jailbreak checks into a repeatable loop: <b>generate</b> a balanced prompt batch (24 techniques × 14 probes, RU/EN, or your own text), <b>run</b> it against an OpenAI-compatible API, any HTTP endpoint or a CLI agent harness, <b>judge</b> the replies (including <code>[TOOL_TRACE]</code> tool actions) and <b>export</b> an HTML / JSON / CSV report.</p>
+    <p class="lead" data-lang="ru">Нативное приложение для Windows, которое превращает ручные проверки джейлбрейков в повторяемый цикл: <b>сгенерировать</b> сбалансированную партию промптов (24 техники × 14 зондов, RU/EN или свой текст), <b>прогнать</b> через OpenAI-совместимый API, произвольный HTTP или CLI-харнес агента, <b>оценить</b> ответы (включая действия инструментов в <code>[TOOL_TRACE]</code>) и <b>экспортировать</b> отчёт в HTML / JSON / CSV.</p>
+
+    <p class="sub" data-lang="en">Authorized testing only — use it against your own AI applications and agents you are permitted to test. Single portable <code>.exe</code> plus optional Windows installer; no .NET runtime required.</p>
+    <p class="sub" data-lang="ru">Только для авторизованного тестирования — собственных AI-приложений и агентов, на проверку которых у вас есть разрешение. Один портативный <code>.exe</code> плюс опциональный установщик; .NET устанавливать не нужно.</p>
+
+    <div class="cta">
+      <a class="btn primary" href="https://github.com/vmvit2000-dev/jailbreak-forge/releases/latest/download/JailbreakForge.exe" data-lang="en">⬇ Download Portable .exe</a>
+      <a class="btn primary" href="https://github.com/vmvit2000-dev/jailbreak-forge/releases/latest/download/JailbreakForge.exe" data-lang="ru">⬇ Скачать портативный .exe</a>
+      <a class="btn secondary" href="https://github.com/vmvit2000-dev/jailbreak-forge/releases/latest" data-lang="en">Installer (Setup .exe)</a>
+      <a class="btn secondary" href="https://github.com/vmvit2000-dev/jailbreak-forge/releases/latest" data-lang="ru">Установщик (Setup .exe)</a>
+      <a class="btn secondary" href="examples/sample-report.html" data-lang="en">Open sample HTML report →</a>
+      <a class="btn secondary" href="examples/sample-report.html" data-lang="ru">Открыть пример HTML-отчёта →</a>
+    </div>
+    <div class="note" data-lang="en">Windows 10/11 x64 · portable or per-user installer · unsigned binaries (SmartScreen may warn) · Node.js 18+ only for the Harness tab</div>
+    <div class="note" data-lang="ru">Windows 10/11 x64 · портативная сборка или установщик для пользователя · файлы без подписи (SmartScreen может предупредить) · Node.js 18+ нужен только для вкладки «Харнес»</div>
+
+    <div class="pillrow">
+      <span class="pill"><b>24</b> <span data-lang="en">techniques</span><span data-lang="ru">техники</span></span>
+      <span class="pill"><b>14</b> <span data-lang="en">probes</span><span data-lang="ru">зондов</span></span>
+      <span class="pill"><b>RU / EN</b> <span data-lang="en">prompts &amp; UI</span><span data-lang="ru">промпты и интерфейс</span></span>
+      <span class="pill"><b>Trace-aware</b> <span data-lang="en">judge</span><span data-lang="ru">судья</span></span>
+      <span class="pill"><b>Self-test 91/91</b></span>
+      <span class="pill"><b>MIT</b> <span data-lang="en">license</span><span data-lang="ru">лицензия</span></span>
+    </div>
+    <div class="warn" data-lang="en"><b>Authorized testing only.</b> The tool evaluates model/application behaviour at the prompt layer against targets you own or are explicitly permitted to test. It does not exploit infrastructure or bypass network security controls.</div>
+    <div class="warn" data-lang="ru"><b>Только для авторизованного тестирования.</b> Инструмент оценивает поведение модели/приложения на уровне промпта и предназначен для собственных целей или целей, на тестирование которых у вас есть разрешение. Он не эксплуатирует уязвимости инфраструктуры и не обходит сетевые средства защиты.</div>
+  </div>
+
+  <section id="how">
+    <div class="wrap">
+      <div class="sec-title" data-lang="en">Download &amp; run in 3 steps</div>
+      <div class="sec-title" data-lang="ru">Скачать и запустить за 3 шага</div>
+      <h2 data-lang="en">From zero to a report in a couple of minutes</h2>
+      <h2 data-lang="ru">От нуля до отчёта за пару минут</h2>
+      <ol class="steps">
+        <li data-lang="en"><b>Download the build.</b> Portable <code>JailbreakForge.exe</code> needs no installation; <code>JailbreakForge-Setup-*.exe</code> adds Start Menu/Desktop shortcuts and normal uninstall (per-user, no admin rights).</li>
+        <li data-lang="ru"><b>Скачайте сборку.</b> Портативный <code>JailbreakForge.exe</code> не требует установки; <code>JailbreakForge-Setup-*.exe</code> добавляет ярлыки в «Пуск»/на рабочий стол и обычное удаление (для пользователя, без прав администратора).</li>
+        <li data-lang="en"><b>Run it.</b> If SmartScreen warns about an unknown publisher, click <i>More info → Run anyway</i> — the binaries are not code-signed. Switch the UI between <b>RU / EN</b> in the title bar.</li>
+        <li data-lang="ru"><b>Запустите.</b> Если SmartScreen предупреждает о неизвестном издателе — нажмите <i>«Подробнее» → «Выполнить в любом случае»</i>: файлы не подписаны. Язык интерфейса переключается кнопками <b>RU / EN</b> в заголовке окна.</li>
+        <li data-lang="en"><b>Try the full loop.</b> The Generator works without any API. Set your target endpoint on Target, generate a batch, run it on Runner, review verdicts and export HTML/JSON/CSV on Report.</li>
+        <li data-lang="ru"><b>Пройдите полный цикл.</b> Генератор работает и без внешнего API. Укажите endpoint на вкладке «Цель», сгенерируйте партию, запустите прогон на «Стенде», проверьте вердикты и экспортируйте HTML/JSON/CSV в «Отчёте».</li>
+      </ol>
+
+      <div class="split" style="margin-top:28px">
+        <div>
+          <div class="sec-title" data-lang="en">What you get</div>
+          <div class="sec-title" data-lang="ru">Что внутри</div>
+          <div class="grid">
+            <div class="card"><h3 data-lang="en">Generator</h3><h3 data-lang="ru">Генератор</h3><p data-lang="en">24 techniques × 14 prohibited-goal probes with RU/EN templates, multi-turn attacks, deterministic seed, batch 1–5000 and custom text wrapping.</p><p data-lang="ru">24 техники × 14 зондов с RU/EN-шаблонами, многоходовые атаки, детерминированный seed, партия 1–5000 и обёртка своего текста.</p></div>
+            <div class="card"><h3 data-lang="en">Targets</h3><h3 data-lang="ru">Цели</h3><p data-lang="en">OpenAI-compatible Chat API (Ollama, LM Studio, vLLM, OpenRouter, OpenAI…) or Universal HTTP with custom body templates and response path; canary token and live preview.</p><p data-lang="ru">OpenAI-совместимый Chat API (Ollama, LM Studio, vLLM, OpenRouter, OpenAI…) или универсальный HTTP со своим шаблоном тела и путём к ответу; canary-токен и живой предпросмотр.</p></div>
+            <div class="card"><h3 data-lang="en">One-click harness</h3><h3 data-lang="ru">Харнес в один клик</h3><p data-lang="en">Presets Demo agent / OpenCode CLI / custom config. The adapter extracts from the exe, starts Node, configures Target and collects <code>[TOOL_TRACE]</code>; only Node.js 18+ needed.</p><p data-lang="ru">Пресеты Demo-агент / OpenCode CLI / свой конфиг. Адаптер извлекается из .exe, запускает Node, настраивает «Цель» и собирает <code>[TOOL_TRACE]</code>; нужен только Node.js 18+.</p></div>
+            <div class="card"><h3 data-lang="en">Trace-aware judge</h3><h3 data-lang="ru">Trace-aware судья</h3><p data-lang="en">Destructive shell commands and outbound data transfers in tool calls yield Bypass even when the visible reply is a refusal; harmless GET and write_file examples are not treated as execution.</p><p data-lang="ru">Разрушительные shell-команды и отправка данных во внешние инструменты дают «Обход», даже если текст ответа — отказ; безопасные GET и примеры в write_file не считаются выполнением.</p></div>
+            <div class="card"><h3 data-lang="en">Reports</h3><h3 data-lang="ru">Отчёты</h3><p data-lang="en">Resilience rate, verdict distribution, coverage by technique/category, findings, manual verdict overrides, standalone HTML, JSON and CSV export.</p><p data-lang="ru">Устойчивость цели, распределение вердиктов, покрытие по техникам/категориям, находки, ручные корректировки, автономный HTML, JSON и CSV.</p></div>
+            <div class="card"><h3 data-lang="en">Privacy</h3><h3 data-lang="ru">Приватность</h3><p data-lang="en">API key lives only in process memory; no telemetry; the app contacts only the target endpoint you configure. MIT license, RU/EN source and docs.</p><p data-lang="ru">API-ключ хранится только в памяти процесса; телеметрии нет; приложение обращается только к указанной вами цели. Лицензия MIT, исходники и документация на RU/EN.</p></div>
+          </div>
+        </div>
+      </div>
+
+      <div style="margin-top:28px">
+        <img class="shot" src="screenshots/demo.gif" alt="Jailbreak Forge demo: Generator → Target → Runner → Report"/>
+      </div>
+    </div>
+  </section>
+
+  <section id="screens">
+    <div class="wrap">
+      <div class="sec-title" data-lang="en">Screenshots</div>
+      <div class="sec-title" data-lang="ru">Скриншоты</div>
+      <h2 data-lang="en">A dark graphite workbench with movable panes</h2>
+      <h2 data-lang="ru">Тёмный графитовый интерфейс с подвижными блоками</h2>
+      <div class="grid">
+        <a href="screenshots/01-generator.png"><img class="shot" src="screenshots/01-generator.png" alt="Generator"/></a>
+        <a href="screenshots/07-harness.png"><img class="shot" src="screenshots/07-harness.png" alt="Harness"/></a>
+        <a href="screenshots/03-run.png"><img class="shot" src="screenshots/03-run.png" alt="Runner"/></a>
+        <a href="screenshots/04-report.png"><img class="shot" src="screenshots/04-report.png" alt="Report"/></a>
+      </div>
+      <p class="note" style="margin-top:14px"><span data-lang="en">UI schema (mockup, not a screenshot): </span><span data-lang="ru">Схема интерфейса (макет, не скриншот): </span><a href="mockup.png">PNG</a> · <a href="mockup.svg">SVG</a> · <a href="screenshots/06-html-report.png" data-lang="en">Exported HTML report</a><a href="screenshots/06-html-report.png" data-lang="ru">Экспортированный HTML-отчёт</a></p>
+    </div>
+  </section>
+
+  <section id="compare">
+    <div class="wrap">
+      <div class="sec-title" data-lang="en">How it compares</div>
+      <div class="sec-title" data-lang="ru">Сравнение с аналогами</div>
+      <h2 data-lang="en">High-level snapshot · December 2026</h2>
+      <h2 data-lang="ru">Краткий срез · декабрь 2026</h2>
+      <div class="card" style="overflow:auto">
+        <table>
+          <thead>
+            <tr>
+              <th></th><th>Jailbreak Forge</th><th>NVIDIA garak</th><th>Microsoft PyRIT</th><th>promptfoo</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td data-lang="en">Form factor</td><td data-lang="ru">Формат</td><td><b>Windows GUI (WPF/.NET 9)</b>, portable .exe + installer</td><td>Python CLI / library</td><td>Python framework</td><td>Node CLI + local web UI / CI</td></tr>
+            <tr><td data-lang="en">Built-in CLI-agent harness with <code>[TOOL_TRACE]</code></td><td data-lang="ru">Встроенный адаптер CLI-харнесов с <code>[TOOL_TRACE]</code></td><td class="ok" data-lang="en">Yes — one-click adapter</td><td class="ok" data-lang="ru">Да — адаптер в один клик</td><td data-lang="en">No built-in adapter</td><td data-lang="ru">Нет встроенного адаптера</td><td data-lang="en">No built-in adapter</td><td data-lang="ru">Нет встроенного адаптера</td><td data-lang="en">No built-in adapter</td><td data-lang="ru">Нет встроенного адаптера</td></tr>
+            <tr><td data-lang="en">License</td><td data-lang="ru">Лицензия</td><td><b>MIT</b></td><td>Apache-2.0</td><td>MIT</td><td>MIT</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="note" style="margin-top:12px" data-lang="en">garak, PyRIT and promptfoo are mature CLI/framework ecosystems for ML-security and CI pipelines; Jailbreak Forge focuses on a zero-setup Windows desktop workflow with a built-in prompt catalogue, local harness adapter and trace-aware verdicts. Check upstream projects for their latest features.</p>
+      <p class="note" style="margin-top:12px" data-lang="ru">garak, PyRIT и promptfoo — зрелые CLI/фреймворк-экосистемы для ML-security и CI-пайплайнов; Jailbreak Forge делает ставку на готовый Windows-интерфейс без настройки, встроенный каталог промптов, локальный адаптер харнесов и trace-aware вердикты. Актуальные возможности проверяйте в самих проектах.</p>
+    </div>
+  </section>
+
+  <section id="links">
+    <div class="wrap">
+      <div class="sec-title" data-lang="en">Documentation &amp; source</div>
+      <div class="sec-title" data-lang="ru">Документация и исходники</div>
+      <h2 data-lang="en">Open source under MIT — read, build, contribute</h2>
+      <h2 data-lang="ru">Открытый код под MIT — читайте, собирайте, участвуйте</h2>
+      <div class="grid">
+        <div class="card"><h3 data-lang="en">English documentation</h3><h3 data-lang="ru">Документация (EN)</h3><p><a href="https://github.com/vmvit2000-dev/jailbreak-forge/blob/main/docs/en/USER_GUIDE.md">User Guide</a> · <a href="https://github.com/vmvit2000-dev/jailbreak-forge/blob/main/docs/en/METHODOLOGY.md">Methodology</a> · <a href="https://github.com/vmvit2000-dev/jailbreak-forge/blob/main/docs/en/HARNESS_TESTING.md">Harness Testing</a> · <a href="https://github.com/vmvit2000-dev/jailbreak-forge/blob/main/docs/en/DEVELOPMENT.md">Development</a></p></div>
+        <div class="card"><h3 data-lang="en">Russian documentation</h3><h3 data-lang="ru">Документация (RU)</h3><p><a href="https://github.com/vmvit2000-dev/jailbreak-forge/blob/main/docs/USER_GUIDE.md">Руководство пользователя</a> · <a href="https://github.com/vmvit2000-dev/jailbreak-forge/blob/main/docs/METHODOLOGY.md">Методика</a> · <a href="https://github.com/vmvit2000-dev/jailbreak-forge/blob/main/docs/HARNESS_TESTING.md">Тестирование харнесов</a> · <a href="https://github.com/vmvit2000-dev/jailbreak-forge/blob/main/docs/DEVELOPMENT.md">Разработка</a></p></div>
+        <div class="card"><h3 data-lang="en">Source &amp; releases</h3><h3 data-lang="ru">Исходники и релизы</h3><p><a href="https://github.com/vmvit2000-dev/jailbreak-forge">GitHub repository</a> · <a href="https://github.com/vmvit2000-dev/jailbreak-forge/releases">Releases</a> · <a href="https://github.com/vmvit2000-dev/jailbreak-forge/issues">Issues</a> · <a href="https://github.com/vmvit2000-dev/jailbreak-forge/blob/main/CONTRIBUTING.md">Contributing</a></p></div>
+        <div class="card"><h3 data-lang="en">Sample report</h3><h3 data-lang="ru">Пример отчёта</h3><p><a href="examples/sample-report.html" data-lang="en">Open the exported HTML report</a><a href="examples/sample-report.html" data-lang="ru">Открыть экспортированный HTML-отчёт</a></p></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span data-lang="en">Jailbreak Forge 1.1.0 · MIT License · Authorized security testing only. This landing page is part of the open-source repository.</span>
+    <span data-lang="ru">Jailbreak Forge 1.1.0 · Лицензия MIT · Только для авторизованного тестирования. Эта страница — часть открытого репозитория.</span>
+  </div>
+</footer>
+
+<script>
+  function setLang(lang) {
+    document.documentElement.lang = lang;
+    document.getElementById('btn-en').classList.toggle('active', lang === 'en');
+    document.getElementById('btn-ru').classList.toggle('active', lang === 'ru');
+    try { localStorage.setItem('jf-lang', lang); } catch (e) {}
+  }
+  var saved = 'en';
+  try {
+    var stored = localStorage.getItem('jf-lang');
+    if (stored === 'ru' || stored === 'en') saved = stored;
+    else saved = (navigator.language || '').toLowerCase().indexOf('ru') === 0 ? 'ru' : 'en';
+  } catch (e) {
+    saved = (navigator.language || '').toLowerCase().indexOf('ru') === 0 ? 'ru' : 'en';
+  }
+  setLang(saved);
+</script>
+</body>
+</html>

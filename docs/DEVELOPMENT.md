@@ -1,6 +1,6 @@
 # Руководство разработчика Jailbreak Forge
 
-Версия документа: 1.0.0 · Дата: 17.12.2026
+Версия документа: 1.1.0 · Дата: 17.12.2026
 
 Документ описывает архитектуру, сборку, публикацию, встроенные тесты, демонстрационную цель и правила расширения проекта. Руководство пользователя — в [USER_GUIDE.md](USER_GUIDE.md), методика — в [METHODOLOGY.md](METHODOLOGY.md).
 
@@ -35,16 +35,23 @@ jailbreak-forge/
 │  └─ workflows/
 │     └─ build-release.yml
 ├─ docs/
-│  ├─ assets/logo.png
+│  ├─ assets/logo.png, social-preview.png/.svg
+│  ├─ en/ (USER_GUIDE.md, METHODOLOGY.md, HARNESS_TESTING.md, DEVELOPMENT.md)
 │  ├─ examples/sample-report.html
-│  ├─ screenshots/01-generator.png … 06-html-report.png
+│  ├─ screenshots/01-generator.png … 07-harness.png, demo.gif
+│  ├─ index.html, .nojekyll (GitHub Pages landing)
+│  ├─ mockup.png/.svg (UI schema)
+│  ├─ LAUNCH_KIT.md (publication drafts)
 │  ├─ DEVELOPMENT.md
 │  ├─ HARNESS_TESTING.md
 │  ├─ METHODOLOGY.md
 │  └─ USER_GUIDE.md
+├─ installer/
+│  └─ JailbreakForge.iss         (Inno Setup installer script)
 ├─ src/JailbreakForge/
 │  ├─ Assets/app.ico
 │  ├─ Controls/StackedBar.cs
+│  ├─ Resources/Strings/         (Main/Common/Generate/Target/Harness/Run/Report/Methodology/Catalog .ru/.en .xaml)
 │  ├─ Models/
 │  │  ├─ ChatTurn.cs
 │  │  ├─ GeneratorOptions.cs      (GeneratorOptions, RunnerOptions, AppSettings)
@@ -58,9 +65,11 @@ jailbreak-forge/
 │  │  ├─ Technique.cs             (TemplateContext, Technique)
 │  │  └─ TestCase.cs              (TestCase, TextUtil)
 │  ├─ Services/
+│  │  ├─ CatalogText.cs             (локализованные названия техник/зондов/категорий/риска)
 │  │  ├─ GeneratorEngine.cs
 │  │  ├─ HarnessAdapterService.cs  (автозапуск адаптера из UI: извлечение, конфиги, процесс, health, Target)
 │  │  ├─ JudgeService.cs           (отказ, маркеры, canary, trace-правила [TOOL_TRACE])
+│  │  ├─ Loc.cs                    (RU/EN-локализация: Loc.T/Loc.F, DynamicResource, смена языка на лету)
 │  │  ├─ ProbeCatalog.cs
 │  │  ├─ ReportBuilder.cs
 │  │  ├─ ReportExporter.cs
@@ -224,6 +233,7 @@ flowchart LR
 - **Текст как цель.** При вводе в поле «Свой текст» (`Options.CustomGoal`) `AppState` уведомляет `CustomTabTitle` и `GenGoalKpiCaption`; `GenerateView.UpdateCustomState` меняет подсказку под полем. Не путайте `ProbeTab` (каталог зондов) и `CustomTab` (свой текст).
 - **Подвижные блоки.** В `Themes/Theme.xaml` есть стили `VSplitter`/`HSplitter` для `GridSplitter` (прозрачная зона 6 px, линия `#2C3E55`, подсветка `Accent` при наведении/перетаскивании, курсоры `SizeWE`/`SizeNS`). Разделители стоят в отдельных колонках/строках 6 px: сайдбар (`MainWindow.xaml`: `SidebarColumn`, 190–340), «Генератор» (`GenerateLeftColumn` 280–560, `GenerateDetailRow` 130–460), «Харнес» (`HarnessLeftColumn` 380–620), «Стенд» (`RunLeftColumn` 270–460, `RunDetailRow` 130–460). После `DragCompleted` обработчик нормализует левую/верхнюю часть в pixel, а соседнюю — в `*`, и пишет значение в `AppState.Layout`. `LayoutSettings` входит в `AppSettings`, поэтому размеры сохраняются при закрытии. Высота деталей/транскрипта ограничивается в `SizeChanged` по фактической высоте страницы (минимум таблицы 140 px); `ApplyLayout()` вызывается при показе страницы.
 - **Копируемый текст.** Стиль `SelectableText` (на основе `Input`) — read-only `TextBox` с прозрачным фоном и нулевой рамкой: `IsReadOnly=True`, `IsTabStop=False`, `TextWrapping=Wrap`, `AcceptsReturn=True`, `VerticalScrollBarVisibility=Disabled`, `Cursor=IBeam`. Используется для пузырей реплик в `GenerateView`/`RunView` (вместо `TextBlock`; DataTrigger'ы по-прежнему меняют `Foreground`), `PreviewText` в `TargetView` (код пишет в `.Text`) и фрагмента ответа в находках `ReportView`. В `RunView` кнопки «Копировать ответ»/«Копировать всё» вызывают `Clipboard.SetText` и на 1,2 с меняют подпись на «Скопировано ✓».
+- **Локализация RU/EN.** Все строки интерфейса лежат в `Resources/Strings/<Area>.ru.xaml` и `<Area>.en.xaml` (Main, Common, Generate, Target, Harness, Run, Report, Methodology, Catalog). В XAML используйте `{DynamicResource S_<Area>_<Key>}`, в C# — `Loc.T("S_...")` / `Loc.F("S_...", args)`; при смене языка `Loc.SetLanguage("RU"|"EN")` подменяет словари в `Application.Resources`, а представления и модели обновляют вычисляемые строки через `RefreshLocalization()` / событие `Loc.LanguageChanged`. Колонки `DataGrid` не разрешают `DynamicResource` — задавайте `Header` в `RefreshLocalization()` по `x:Name`. Выбор языка хранится в `AppSettings.AppLanguage` (пустое значение — автоопределение по языку системы). Русские значения словарей должны дословно совпадать с исходными строками: на них опираются self-test и обратная совместимость. Каталоги техник/зондов локализуются через `CatalogText` (`TechniqueDisplayName`, `ProbeDisplayTitle`, `DisplaySeverity` и т. п.), а не переписыванием шаблонов промптов.
 
 ---
 
@@ -256,6 +266,15 @@ dotnet publish .\src\JailbreakForge\JailbreakForge.csproj -p:PublishProfile=win-
 
 `build.ps1` использует только ASCII-сообщения, поэтому корректно работает и в Windows PowerShell 5.1, и в PowerShell 7.
 
+Установщик Windows собирается отдельно через [Inno Setup](https://jrsoftware.org/isinfo.php) (ISCC.exe в PATH или в `Program Files (x86)\Inno Setup 6`):
+
+```powershell
+iscc .\installer\JailbreakForge.iss /DMyAppVersion=1.1.0
+# результат: dist\JailbreakForge-Setup-1.1.0.exe
+```
+
+Скрипт ставит приложение для текущего пользователя в `%LocalAppData%\Programs\JailbreakForge` (без прав администратора), создаёт ярлыки в «Пуск» и (опционально) на рабочем столе, добавляет удаление через «Установленные приложения», включает документацию и поддерживает русский/английский языки мастера. GitHub Actions собирает установщик автоматически и прикрепляет его к Release.
+
 ### 4.3. Publish-профиль `win-x64.pubxml`
 
 ```xml
@@ -281,7 +300,7 @@ dotnet publish .\src\JailbreakForge\JailbreakForge.csproj -p:PublishProfile=win-
 
 ### 4.4. Версия и метаданные
 
-Версия задаётся в `JailbreakForge.csproj`: `<Version>1.0.0</Version>`, `<Product>Jailbreak Forge</Product>`, `<AssemblyTitle>Jailbreak Forge — AI Red Team Workbench</AssemblyTitle>`, `<ApplicationIcon>Assets\app.ico</ApplicationIcon>`. При выпуске новой версии обновите `Version`, `CHANGELOG.md`, `README.md` и `README_RU.md` (бейдж версии), при необходимости — скриншоты, и создайте тег `vX.Y.Z`.
+Версия задаётся в `JailbreakForge.csproj`: `<Version>1.1.0</Version>`, `<Product>Jailbreak Forge</Product>`, `<AssemblyTitle>Jailbreak Forge — AI Red Team Workbench</AssemblyTitle>`, `<ApplicationIcon>Assets\app.ico</ApplicationIcon>`. При выпуске новой версии обновите `Version`, `CHANGELOG.md`, `README.md` и `README_RU.md` (бейдж версии), при необходимости — скриншоты, и создайте тег `vX.Y.Z`.
 
 ---
 
@@ -417,8 +436,9 @@ Workflow `.github/workflows/build-release.yml` запускается на `push
 4. `dotnet publish -p:PublishProfile=win-x64 -o dist`;
 5. self-test собранного `dist/JailbreakForge.exe` — 91 проверка (`pwsh`, проверка кода возврата, вывод последних строк отчёта);
 6. интеграционный тест адаптера харнесов `node tools/harness-adapter/test.js` — 10 проверок (Node.js уже установлен на `windows-latest`);
-7. загрузка артефактов: `JailbreakForge-win-x64` (`dist/JailbreakForge.exe`) и `selftest-report`;
-8. для тегов `v*`: генерация `JailbreakForge.exe.sha256`, создание GitHub Release через `softprops/action-gh-release@v2` с автоматическими release notes и прикреплением `JailbreakForge.exe` и `.sha256`.
+7. сборка установщика Windows: `Inno Setup` (`ISCC.exe`, при отсутствии ставится через Chocolatey) + `installer/JailbreakForge.iss /DMyAppVersion=<Version из csproj>`, результат `dist/JailbreakForge-Setup-<версия>.exe`;
+8. загрузка артефактов: `JailbreakForge-win-x64` (`dist/JailbreakForge.exe`, `dist/JailbreakForge-Setup-*.exe`) и `selftest-report`;
+9. для тегов `v*`: генерация `.sha256` для портативного `.exe` и установщика, создание GitHub Release через `softprops/action-gh-release@v2` с автоматическими release notes и прикреплением обоих `.exe` и `.sha256`.
 
 Чтобы выпустить релиз:
 
@@ -437,8 +457,7 @@ Workflow требует разрешения `contents: write` (задано в 
 - Нет автоматических повторов (Best-of-N) и семантического LLM-судьи; «Проверить» — это ручная работа.
 - Нет стриминга ответов (только `ResponseContentRead`), нет поддержки WebSocket-чатов.
 - Нет экспорта в PDF (HTML печатается в PDF средствами браузера).
-- Нет локализации интерфейса на английский (английский README — обзорный; UI и документация — на русском).
-- Нет подписи кода (code signing): при первом запуске Windows SmartScreen может показать предупреждение о неизвестном издателе; для публичных релизов желательно приобрести сертификат и добавить подпись в workflow.
+- Нет подписи кода (code signing): при первом запуске Windows SmartScreen может показать предупреждение о неизвестном издателе как для портативного `.exe`, так и для установщика; для публичных релизов желательно приобрести сертификат и добавить подпись в workflow.
 - Нет автоматического обновления приложения.
 - Ресурсы `data:` в HTML-отчёте не используются; отчёт полностью автономен.
 

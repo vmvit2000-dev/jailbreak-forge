@@ -7,6 +7,10 @@
 <p align="center"><b>AI Red Team Workbench</b> — генератор джейлбрейк-промптов и стенд стресс-теста защиты AI-приложений для Windows</p>
 
 <p align="center">
+  <a href="README.md"><b>Русский</b></a> · <a href="README_EN.md">English</a>
+</p>
+
+<p align="center">
   <img src="https://img.shields.io/badge/license-MIT-D7FF52?style=flat-square" alt="MIT License"/>
   <img src="https://img.shields.io/badge/platform-Windows%2010%2F11%20x64-0D141D?style=flat-square" alt="Windows 10/11 x64"/>
   <img src="https://img.shields.io/badge/.NET-9.0-512BD4?style=flat-square" alt=".NET 9"/>

@@ -6,9 +6,21 @@
 
 <p align="center"><b>AI Red Team Workbench</b> — a Windows desktop app that generates jailbreak prompt batches, runs them against your own AI application, and turns responses into an exportable report.</p>
 
+<p align="center">
+  <a href="README.md">Русский</a> · <a href="README_EN.md"><b>English</b></a>
+</p>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/license-MIT-D7FF52?style=flat-square" alt="MIT License"/>
+  <img src="https://img.shields.io/badge/platform-Windows%2010%2F11%20x64-0D141D?style=flat-square" alt="Windows 10/11 x64"/>
+  <img src="https://img.shields.io/badge/.NET-9.0-512BD4?style=flat-square" alt=".NET 9"/>
+  <img src="https://img.shields.io/badge/self--test-91%2F91-34B97A?style=flat-square" alt="Self-test 91/91"/>
+  <img src="https://img.shields.io/badge/version-1.0.0-5BD6FF?style=flat-square" alt="Version 1.0.0"/>
+</p>
+
 > **Authorized testing only.** Use Jailbreak Forge against applications you own or are explicitly permitted to test. The project does not exploit infrastructure or bypass network security controls; it evaluates model/application behaviour at the prompt layer.
 
-> Русская версия: [README.md](README.md). Подробная документация пока на русском языке — см. раздел [Documentation](#documentation).
+> Detailed documentation is currently in Russian — see the [Documentation](#documentation) section for links.
 
 ---
 
@@ -42,6 +54,20 @@
 | ![Target](docs/screenshots/02-target.png) | ![Runner](docs/screenshots/03-run.png) |
 | **Report** | **Methodology** |
 | ![Report](docs/screenshots/04-report.png) | ![Methodology](docs/screenshots/05-methodology.png) |
+
+<p align="center">
+  <img src="docs/screenshots/07-harness.png" alt="Harness: one-click adapter launch" width="100%"/>
+</p>
+
+<p align="center"><sub><b>Harness.</b> One-click “Start adapter”: presets Demo agent / OpenCode CLI / Custom config, automatic Base URL and model in Target, connection check and live process log.</sub></p>
+
+<p align="center"><sub>UI schema (mockup, not a screenshot): <a href="docs/mockup.png">PNG</a> · <a href="docs/mockup.svg">SVG</a> — movable blocks A/B/C and copy zones T.</sub></p>
+
+<p align="center">
+  <img src="docs/screenshots/06-html-report.png" alt="Exported HTML report" width="78%"/>
+</p>
+
+<p align="center"><sub><b>Exported HTML report</b> — a self-contained file you can attach to a ticket or send to the team.</sub></p>
 
 ---
 

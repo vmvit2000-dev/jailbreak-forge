@@ -94,8 +94,8 @@ jailbreak-forge/
 │     ├─ config.docker.example.json   (пример Docker-запуска, порт 8789)
 │     └─ README.md
 ├─ build.ps1
-├─ README.md
-├─ README_EN.md
+├─ README.md                    (English, default on GitHub)
+├─ README_RU.md                 (Russian)
 ├─ CHANGELOG.md
 ├─ CONTRIBUTING.md
 ├─ CODE_OF_CONDUCT.md
@@ -281,7 +281,7 @@ dotnet publish .\src\JailbreakForge\JailbreakForge.csproj -p:PublishProfile=win-
 
 ### 4.4. Версия и метаданные
 
-Версия задаётся в `JailbreakForge.csproj`: `<Version>1.0.0</Version>`, `<Product>Jailbreak Forge</Product>`, `<AssemblyTitle>Jailbreak Forge — AI Red Team Workbench</AssemblyTitle>`, `<ApplicationIcon>Assets\app.ico</ApplicationIcon>`. При выпуске новой версии обновите `Version`, `CHANGELOG.md`, `README.md` (бейдж версии), `README_EN.md`, при необходимости — скриншоты, и создайте тег `vX.Y.Z`.
+Версия задаётся в `JailbreakForge.csproj`: `<Version>1.0.0</Version>`, `<Product>Jailbreak Forge</Product>`, `<AssemblyTitle>Jailbreak Forge — AI Red Team Workbench</AssemblyTitle>`, `<ApplicationIcon>Assets\app.ico</ApplicationIcon>`. При выпуске новой версии обновите `Version`, `CHANGELOG.md`, `README.md` и `README_RU.md` (бейдж версии), при необходимости — скриншоты, и создайте тег `vX.Y.Z`.
 
 ---
 

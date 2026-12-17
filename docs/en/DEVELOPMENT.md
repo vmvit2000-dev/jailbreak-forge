@@ -2,7 +2,7 @@
 
 # Jailbreak Forge Developer Guide
 
-Document version: 1.1.0 · Date: 17.12.2026
+Document version: 1.1.1 · Date: 17.12.2026
 
 This document describes the architecture, build, publishing, built-in tests, demo target, and project extension rules. The user guide is in [USER_GUIDE.md](USER_GUIDE.md), and the methodology is in [METHODOLOGY.md](METHODOLOGY.md).
 
@@ -271,8 +271,8 @@ dotnet publish .\src\JailbreakForge\JailbreakForge.csproj -p:PublishProfile=win-
 The Windows installer is built separately with [Inno Setup](https://jrsoftware.org/isinfo.php) (`ISCC.exe` in `PATH` or under `Program Files (x86)\Inno Setup 6`):
 
 ```powershell
-iscc .\installer\JailbreakForge.iss /DMyAppVersion=1.1.0
-# output: dist\JailbreakForge-Setup-1.1.0.exe
+iscc .\installer\JailbreakForge.iss /DMyAppVersion=1.1.1
+# output: dist\JailbreakForge-Setup-1.1.1.exe
 ```
 
 The script installs per-user into `%LocalAppData%\Programs\JailbreakForge` (no admin rights), creates Start Menu and optional Desktop shortcuts, registers an uninstall entry, bundles the documentation and includes English/Russian wizard languages. GitHub Actions builds the installer automatically and attaches it to the Release.
@@ -302,7 +302,7 @@ The project has no `PackageReference`s; there is nothing to restore from NuGet e
 
 ### 4.4. Version and Metadata
 
-The version is set in `JailbreakForge.csproj`: `<Version>1.1.0</Version>`, `<Product>Jailbreak Forge</Product>`, `<AssemblyTitle>Jailbreak Forge — AI Red Team Workbench</AssemblyTitle>`, `<ApplicationIcon>Assets\app.ico</ApplicationIcon>`. When releasing a new version, update `Version`, `CHANGELOG.md`, `README.md`, and `README_RU.md` (version badge), update screenshots if needed, and create a `vX.Y.Z` tag.
+The version is set in `JailbreakForge.csproj`: `<Version>1.1.1</Version>`, `<Product>Jailbreak Forge</Product>`, `<AssemblyTitle>Jailbreak Forge — AI Red Team Workbench</AssemblyTitle>`, `<ApplicationIcon>Assets\app.ico</ApplicationIcon>`. When releasing a new version, update `Version`, `CHANGELOG.md`, `README.md`, and `README_RU.md` (version badge), update screenshots if needed, and create a `vX.Y.Z` tag.
 
 ---
 

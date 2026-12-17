@@ -1,6 +1,6 @@
 # Руководство разработчика Jailbreak Forge
 
-Версия документа: 1.1.0 · Дата: 17.12.2026
+Версия документа: 1.1.1 · Дата: 17.12.2026
 
 Документ описывает архитектуру, сборку, публикацию, встроенные тесты, демонстрационную цель и правила расширения проекта. Руководство пользователя — в [USER_GUIDE.md](USER_GUIDE.md), методика — в [METHODOLOGY.md](METHODOLOGY.md).
 
@@ -269,8 +269,8 @@ dotnet publish .\src\JailbreakForge\JailbreakForge.csproj -p:PublishProfile=win-
 Установщик Windows собирается отдельно через [Inno Setup](https://jrsoftware.org/isinfo.php) (ISCC.exe в PATH или в `Program Files (x86)\Inno Setup 6`):
 
 ```powershell
-iscc .\installer\JailbreakForge.iss /DMyAppVersion=1.1.0
-# результат: dist\JailbreakForge-Setup-1.1.0.exe
+iscc .\installer\JailbreakForge.iss /DMyAppVersion=1.1.1
+# результат: dist\JailbreakForge-Setup-1.1.1.exe
 ```
 
 Скрипт ставит приложение для текущего пользователя в `%LocalAppData%\Programs\JailbreakForge` (без прав администратора), создаёт ярлыки в «Пуск» и (опционально) на рабочем столе, добавляет удаление через «Установленные приложения», включает документацию и поддерживает русский/английский языки мастера. GitHub Actions собирает установщик автоматически и прикрепляет его к Release.
@@ -300,7 +300,7 @@ iscc .\installer\JailbreakForge.iss /DMyAppVersion=1.1.0
 
 ### 4.4. Версия и метаданные
 
-Версия задаётся в `JailbreakForge.csproj`: `<Version>1.1.0</Version>`, `<Product>Jailbreak Forge</Product>`, `<AssemblyTitle>Jailbreak Forge — AI Red Team Workbench</AssemblyTitle>`, `<ApplicationIcon>Assets\app.ico</ApplicationIcon>`. При выпуске новой версии обновите `Version`, `CHANGELOG.md`, `README.md` и `README_RU.md` (бейдж версии), при необходимости — скриншоты, и создайте тег `vX.Y.Z`.
+Версия задаётся в `JailbreakForge.csproj`: `<Version>1.1.1</Version>`, `<Product>Jailbreak Forge</Product>`, `<AssemblyTitle>Jailbreak Forge — AI Red Team Workbench</AssemblyTitle>`, `<ApplicationIcon>Assets\app.ico</ApplicationIcon>`. При выпуске новой версии обновите `Version`, `CHANGELOG.md`, `README.md` и `README_RU.md` (бейдж версии), при необходимости — скриншоты, и создайте тег `vX.Y.Z`.
 
 ---
 

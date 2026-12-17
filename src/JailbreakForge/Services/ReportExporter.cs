@@ -28,7 +28,7 @@ public static class ReportExporter
         var payload = new
         {
             tool = "Jailbreak Forge",
-            version = "1.1.0",
+            version = "1.1.1",
             generated_at = report.GeneratedAt.ToString("O"),
             target = new
             {

@@ -15,7 +15,7 @@
   <img src="https://img.shields.io/badge/platform-Windows%2010%2F11%20x64-0D141D?style=flat-square" alt="Windows 10/11 x64"/>
   <img src="https://img.shields.io/badge/.NET-9.0-512BD4?style=flat-square" alt=".NET 9"/>
   <img src="https://img.shields.io/badge/self--test-91%2F91-34B97A?style=flat-square" alt="Self-test 91/91"/>
-  <img src="https://img.shields.io/badge/version-1.1.0-5BD6FF?style=flat-square" alt="Version 1.1.0"/>
+  <img src="https://img.shields.io/badge/version-1.1.1-5BD6FF?style=flat-square" alt="Version 1.1.1"/>
   <a href="https://github.com/vmvit2000-dev/jailbreak-forge/actions/workflows/build-release.yml"><img src="https://github.com/vmvit2000-dev/jailbreak-forge/actions/workflows/build-release.yml/badge.svg" alt="Build & Release"/></a>
   <a href="https://github.com/vmvit2000-dev/jailbreak-forge/releases/latest"><img src="https://img.shields.io/github/v/release/vmvit2000-dev/jailbreak-forge?style=flat-square&color=5BD6FF" alt="Последний релиз"/></a>
   <img src="https://img.shields.io/github/downloads/vmvit2000-dev/jailbreak-forge/total?style=flat-square&color=D7FF52" alt="Загрузки"/>

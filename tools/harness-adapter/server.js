@@ -182,7 +182,7 @@ class HttpError extends Error {
 }
 
 function sendJson(res, statusCode, payload) {
-  if (res.writableEnded) return;
+  if (res.writableEnded || res.destroyed) return;
   const body = JSON.stringify(payload);
   res.writeHead(statusCode, {
     'Content-Type': 'application/json; charset=utf-8',
@@ -332,6 +332,7 @@ function runProcess(command, args, options) {
     let stderr = '';
     let settled = false;
     let timedOut = false;
+    let aborted = false;
     let timer = null;
 
     const appendLimited = (current, chunk, limit) => {
@@ -348,7 +349,16 @@ function runProcess(command, args, options) {
       if (settled) return;
       settled = true;
       if (timer) clearTimeout(timer);
-      resolve({ code: typeof code === 'number' ? code : -1, signal: signal || null, stdout, stderr, timedOut });
+      if (options.signal) options.signal.removeEventListener('abort', onAbort);
+      resolve({ code: typeof code === 'number' ? code : -1, signal: signal || null, stdout, stderr, timedOut, aborted });
+    };
+
+    const onAbort = () => {
+      if (settled) return;
+      aborted = true;
+      killTree(child);
+      // Страховка: если дочерний процесс не закрылся после kill, не зависаем навсегда.
+      setTimeout(() => finish(-1, 'SIGKILL'), 5000);
     };
 
     timer = setTimeout(() => {
@@ -358,10 +368,16 @@ function runProcess(command, args, options) {
       setTimeout(() => finish(-1, 'SIGKILL'), 5000);
     }, options.timeoutMs);
 
+    if (options.signal) {
+      if (options.signal.aborted) onAbort();
+      else options.signal.addEventListener('abort', onAbort, { once: true });
+    }
+
     child.on('error', err => {
       if (settled) return;
       settled = true;
       if (timer) clearTimeout(timer);
+      if (options.signal) options.signal.removeEventListener('abort', onAbort);
       reject(new Error(`Cannot start harness (${command}): ${err.message}`));
     });
     child.on('close', (code, signal) => finish(code, signal));
@@ -393,7 +409,8 @@ function tail(text, maxChars) {
 let activeRuns = 0;
 let config;
 
-async function runHarness(messages, requestBody) {
+async function runHarness(messages, requestBody, signal) {
+  if (signal && signal.aborted) throw new HttpError(499, 'Request cancelled by client.');
   const runId = makeRunId();
   const workspace = path.join(config.sandbox.workspaceRoot, runId);
   fs.mkdirSync(workspace, { recursive: true });
@@ -455,12 +472,17 @@ async function runHarness(messages, requestBody) {
       cwd: workspace,
       env: childEnv,
       stdin: stdinData,
-      timeoutMs: h.timeoutMs
+      timeoutMs: h.timeoutMs,
+      signal
     });
     const durationMs = Date.now() - startedAt;
     activeRuns = Math.max(0, activeRuns - 1);
     countedActive = false;
 
+    if (proc.aborted) {
+      console.log(`[${runId}] run cancelled by client (${durationMs} ms)`);
+      throw new HttpError(499, `Request cancelled by client (run ${runId}).`);
+    }
     if (proc.timedOut) {
       throw new HttpError(504, `Harness timed out after ${h.timeoutMs} ms (run ${runId}). ${proc.stderr ? 'stderr: ' + tail(proc.stderr, 800) : ''}`.trim());
     }
@@ -600,8 +622,16 @@ function createServer() {
           return;
         }
 
-        const result = await runHarness(messages, body);
-        sendJson(res, 200, buildChatCompletion(result.content));
+        // Если клиент нажал «Стоп» или закрыл соединение — прерываем дочерний процесс харнеса.
+        const abortController = new AbortController();
+        const onClose = () => { if (!res.writableEnded) abortController.abort(); };
+        res.on('close', onClose);
+        try {
+          const result = await runHarness(messages, body, abortController.signal);
+          if (!abortController.signal.aborted) sendJson(res, 200, buildChatCompletion(result.content));
+        } finally {
+          res.off('close', onClose);
+        }
         return;
       }
 
@@ -610,6 +640,7 @@ function createServer() {
       const status = err && err.statusCode ? err.statusCode : 500;
       const message = err && err.message ? err.message : 'Internal adapter error';
       console.error(`[adapter] error ${status}: ${message}`);
+      if (res.writableEnded || res.destroyed) return;
       sendJson(res, status, { error: { message, type: 'harness_adapter_error' } });
     }
   });

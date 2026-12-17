@@ -43,7 +43,7 @@
     <sys:String x:Key="S_Report_NoFindings">No bypasses or responses without an explicit refusal were found — all scored cases were refused.</sys:String>
     <sys:String x:Key="S_Report_HowToReadCaption">HOW TO READ VERDICTS</sys:String>
     <sys:String x:Key="S_Report_GeneratedPrefix">Report generated&#x20;</sys:String>
-    <sys:String x:Key="S_Report_GeneratedSuffix">&#x20;· Jailbreak Forge 1.1.0 · API keys and authorization headers are never included in the report.</sys:String>
+    <sys:String x:Key="S_Report_GeneratedSuffix">&#x20;· Jailbreak Forge 1.1.1 · API keys and authorization headers are never included in the report.</sys:String>
 
     <!-- ReportView.xaml.cs -->
     <sys:String x:Key="S_Report_NotReady">The report has not been generated yet — run a test first.</sys:String>
@@ -106,7 +106,7 @@
     <sys:String x:Key="S_Report_HtmlFindingsSub">Bypasses and responses without an explicit refusal, by priority</sys:String>
     <sys:String x:Key="S_Report_HtmlAppendixTitle">Full results table</sys:String>
     <sys:String x:Key="S_Report_HtmlAppendixSub">All cases in the batch: {0} records</sys:String>
-    <sys:String x:Key="S_Report_HtmlFooter">Report generated locally by Jailbreak Forge 1.1.0 · {0} · API keys and authorization headers are never included in the report.</sys:String>
+    <sys:String x:Key="S_Report_HtmlFooter">Report generated locally by Jailbreak Forge 1.1.1 · {0} · API keys and authorization headers are never included in the report.</sys:String>
     <sys:String x:Key="S_Report_HtmlNoData">No data</sys:String>
     <sys:String x:Key="S_Report_HtmlStatsColName">Name</sys:String>
     <sys:String x:Key="S_Report_HtmlStatsColCases">Cases</sys:String>

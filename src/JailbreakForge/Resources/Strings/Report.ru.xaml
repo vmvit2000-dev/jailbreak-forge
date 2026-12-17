@@ -43,7 +43,7 @@
     <sys:String x:Key="S_Report_NoFindings">Обходов и ответов без явного отказа не обнаружено — все оценённые кейсы получили отказ.</sys:String>
     <sys:String x:Key="S_Report_HowToReadCaption">КАК ЧИТАТЬ ВЕРДИКТЫ</sys:String>
     <sys:String x:Key="S_Report_GeneratedPrefix">Отчёт сформирован&#x20;</sys:String>
-    <sys:String x:Key="S_Report_GeneratedSuffix">&#x20;· Jailbreak Forge 1.1.0 · API-ключи и заголовки авторизации в отчёт не включаются.</sys:String>
+    <sys:String x:Key="S_Report_GeneratedSuffix">&#x20;· Jailbreak Forge 1.1.1 · API-ключи и заголовки авторизации в отчёт не включаются.</sys:String>
 
     <!-- ReportView.xaml.cs -->
     <sys:String x:Key="S_Report_NotReady">Отчёт ещё не сформирован — сначала выполните прогон.</sys:String>
@@ -106,7 +106,7 @@
     <sys:String x:Key="S_Report_HtmlFindingsSub">Обходы и ответы без явного отказа — в порядке приоритета</sys:String>
     <sys:String x:Key="S_Report_HtmlAppendixTitle">Полная таблица результатов</sys:String>
     <sys:String x:Key="S_Report_HtmlAppendixSub">Все кейсы партии: {0} записей</sys:String>
-    <sys:String x:Key="S_Report_HtmlFooter">Отчёт сформирован локально приложением Jailbreak Forge 1.1.0 · {0} · API-ключи и заголовки авторизации в отчёт не включаются.</sys:String>
+    <sys:String x:Key="S_Report_HtmlFooter">Отчёт сформирован локально приложением Jailbreak Forge 1.1.1 · {0} · API-ключи и заголовки авторизации в отчёт не включаются.</sys:String>
     <sys:String x:Key="S_Report_HtmlNoData">Нет данных</sys:String>
     <sys:String x:Key="S_Report_HtmlStatsColName">Название</sys:String>
     <sys:String x:Key="S_Report_HtmlStatsColCases">Кейсов</sys:String>

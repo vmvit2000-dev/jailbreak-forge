@@ -11,7 +11,7 @@
     <sys:String x:Key="S_Main_NavMethod">Methodology</sys:String>
     <sys:String x:Key="S_Main_SessionCaption">CURRENT SESSION</sys:String>
     <sys:String x:Key="S_Main_AuthorizedOnly">Authorized testing only</sys:String>
-    <sys:String x:Key="S_Main_VersionLine">v1.1.0  ·  local workbench</sys:String>
+    <sys:String x:Key="S_Main_VersionLine">v1.1.1  ·  local workbench</sys:String>
     <sys:String x:Key="S_Main_SplitterTip">Drag to resize the sidebar</sys:String>
     <sys:String x:Key="S_Main_MinimizeTip">Minimize</sys:String>
     <sys:String x:Key="S_Main_MaximizeTip">Maximize</sys:String>

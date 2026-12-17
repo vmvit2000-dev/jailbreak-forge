@@ -46,11 +46,35 @@ jobs:
       - name: Harness adapter integration test (10 checks)
         run: node tools/harness-adapter/test.js
 
-      - name: Upload executable artifact
+      - name: Build Windows installer (Inno Setup)
+        shell: pwsh
+        run: |
+          $iscc = (Get-Command ISCC.exe -ErrorAction SilentlyContinue).Source
+          if (-not $iscc) {
+            foreach ($p in @("${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe", "$env:ProgramFiles\Inno Setup 6\ISCC.exe", "${env:LOCALAPPDATA}\Programs\Inno Setup 6\ISCC.exe")) {
+              if (Test-Path -LiteralPath $p) { $iscc = $p; break }
+            }
+          }
+          if (-not $iscc) {
+            choco install innosetup --no-progress -y
+            $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          }
+          if (-not (Test-Path -LiteralPath $iscc)) { throw "ISCC.exe was not found: $iscc" }
+          $csproj = Get-Content -LiteralPath "src/JailbreakForge/JailbreakForge.csproj" -Raw
+          $ver = [regex]::Match($csproj, '<Version>([^<]+)</Version>').Groups[1].Value
+          & $iscc "installer/JailbreakForge.iss" "/DMyAppVersion=$ver"
+          if ($LASTEXITCODE -ne 0) { throw "Inno Setup failed with exit code $LASTEXITCODE" }
+          $setup = Get-ChildItem -LiteralPath "dist" -Filter "JailbreakForge-Setup-*.exe" | Select-Object -First 1
+          if ($null -eq $setup) { throw "Installer was not created in dist" }
+          Write-Host "Installer: $($setup.Name) ($([math]::Round($setup.Length / 1MB, 2)) MB)"
+
+      - name: Upload executable artifacts
         uses: actions/upload-artifact@v4
         with:
           name: JailbreakForge-win-x64
-          path: dist/JailbreakForge.exe
+          path: |
+            dist/JailbreakForge.exe
+            dist/JailbreakForge-Setup-*.exe
           if-no-files-found: error
 
       - name: Upload self-test report
@@ -61,13 +85,17 @@ jobs:
           path: ${{ runner.temp }}/selftest-report.txt
           if-no-files-found: ignore
 
-      - name: Generate SHA-256 checksum
+      - name: Generate SHA-256 checksums
         if: startsWith(github.ref, 'refs/tags/v')
         shell: pwsh
         run: |
-          $hash = (Get-FileHash -LiteralPath "dist/JailbreakForge.exe" -Algorithm SHA256).Hash.ToLowerInvariant()
-          "$hash  JailbreakForge.exe" | Set-Content -LiteralPath "dist/JailbreakForge.exe.sha256" -Encoding ascii
-          Write-Host "SHA256: $hash"
+          $files = @("dist/JailbreakForge.exe") + @(Get-ChildItem -LiteralPath "dist" -Filter "JailbreakForge-Setup-*.exe" | ForEach-Object { $_.FullName })
+          foreach ($file in $files) {
+            $hash = (Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash.ToLowerInvariant()
+            $name = Split-Path -Leaf $file
+            "$hash  $name" | Set-Content -LiteralPath "$file.sha256" -Encoding ascii
+            Write-Host "$name SHA256: $hash"
+          }
 
       - name: Create GitHub Release
         if: startsWith(github.ref, 'refs/tags/v')
@@ -78,13 +106,17 @@ jobs:
           files: |
             dist/JailbreakForge.exe
             dist/JailbreakForge.exe.sha256
+            dist/JailbreakForge-Setup-*.exe
+            dist/JailbreakForge-Setup-*.exe.sha256
           body: |
             ## Jailbreak Forge ${{ github.ref_name }}
 
-            Portable Windows x64 build (single-file, self-contained, .NET 9 is **not** required).
+            Windows x64 builds (self-contained, .NET 9 is **not** required).
 
-            - `JailbreakForge.exe` — ready-to-run application
+            - `JailbreakForge.exe` — portable single-file build (no installation)
             - `JailbreakForge.exe.sha256` — SHA-256 checksum
+            - `JailbreakForge-Setup-*.exe` — Windows installer (Start Menu/Desktop shortcuts, uninstall support, per-user install without admin rights)
+            - `JailbreakForge-Setup-*.exe.sha256` — SHA-256 checksum
 
             Built-in self-test: `JailbreakForge.exe --selftest report.txt` (91 checks).
             Harness adapter: `tools/harness-adapter` + integration test (`node tools/harness-adapter/test.js`, 10 checks).

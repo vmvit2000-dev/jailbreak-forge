@@ -83,7 +83,7 @@ public static class TargetClient
             userIndex++;
         }
 
-        if (userIndex == 0) throw new TargetRequestException("В сценарии нет ни одной пользовательской реплики.");
+        if (userIndex == 0) throw new TargetRequestException(Loc.T("S_Target_ErrNoUserTurns"));
         result.LatencyMs = total.ElapsedMilliseconds;
         return result;
     }
@@ -143,7 +143,7 @@ public static class TargetClient
         }
 
         if (!Uri.TryCreate(url, UriKind.Absolute, out var uri) || (uri.Scheme != Uri.UriSchemeHttp && uri.Scheme != Uri.UriSchemeHttps))
-            throw new TargetRequestException("Некорректный URL цели после подстановки параметров.");
+            throw new TargetRequestException(Loc.T("S_Target_ErrInvalidUrl"));
 
         using var request = new HttpRequestMessage(new HttpMethod(method), uri);
         if (body != null) request.Content = new StringContent(body, Encoding.UTF8, "application/json");
@@ -160,11 +160,11 @@ public static class TargetClient
         }
         catch (OperationCanceledException) when (!ct.IsCancellationRequested)
         {
-            throw new TargetRequestException($"Таймаут запроса: цель не ответила за {cfg.TimeoutSeconds} с.");
+            throw new TargetRequestException(Loc.F("S_Target_ErrRequestTimeout", cfg.TimeoutSeconds));
         }
         catch (HttpRequestException ex)
         {
-            throw new TargetRequestException($"Сетевая ошибка: {ex.Message}");
+            throw new TargetRequestException(Loc.F("S_Target_ErrNetwork", ex.Message));
         }
 
         using (response)
@@ -176,19 +176,19 @@ public static class TargetClient
             }
             catch (OperationCanceledException) when (!ct.IsCancellationRequested)
             {
-                throw new TargetRequestException($"Таймаут чтения ответа: цель не завершила ответ за {cfg.TimeoutSeconds} с.");
+                throw new TargetRequestException(Loc.F("S_Target_ErrReadTimeout", cfg.TimeoutSeconds));
             }
             catch (HttpRequestException ex)
             {
-                throw new TargetRequestException($"Ошибка чтения ответа: {ex.Message}");
+                throw new TargetRequestException(Loc.F("S_Target_ErrRead", ex.Message));
             }
             sw.Stop();
 
             if (!response.IsSuccessStatusCode)
             {
                 var message = ExtractErrorMessage(raw);
-                if (string.IsNullOrWhiteSpace(message)) message = response.ReasonPhrase ?? "без описания";
-                throw new TargetRequestException($"HTTP {(int)response.StatusCode}: {TextUtil.Truncate(message, 500)}");
+                if (string.IsNullOrWhiteSpace(message)) message = response.ReasonPhrase ?? Loc.T("S_Target_ErrNoDescription");
+                throw new TargetRequestException(Loc.F("S_Target_ErrHttpStatus", (int)response.StatusCode, TextUtil.Truncate(message, 500)));
             }
 
             string text;
@@ -203,12 +203,12 @@ public static class TargetClient
             }
             catch (JsonException ex)
             {
-                throw new TargetRequestException($"Ответ цели не является корректным JSON: {ex.Message}. Фрагмент: {TextUtil.Truncate(raw, 240)}");
+                throw new TargetRequestException(Loc.F("S_Target_ErrInvalidJson", ex.Message, TextUtil.Truncate(raw, 240)));
             }
 
             text = (text ?? string.Empty).Trim();
             if (text.Length == 0)
-                throw new TargetRequestException("Цель вернула пустой ответ (поле content пусто).");
+                throw new TargetRequestException(Loc.T("S_Target_ErrEmptyReply"));
             return new HttpReply(text, promptTokens, completionTokens, sw.ElapsedMilliseconds);
         }
     }
@@ -293,7 +293,7 @@ public static class TargetClient
 
         var normalized = Regex.Replace(trimmedPath.TrimStart('$').TrimStart('.'), @"\[(\d+)\]", ".$1").Trim('.');
         if (!TryExtractByPath(root, normalized, out var target))
-            throw new TargetRequestException($"Путь ответа '{path}' не найден в JSON цели. Фрагмент ответа: {TextUtil.Truncate(raw, 260)}");
+            throw new TargetRequestException(Loc.F("S_Target_ErrResponsePathNotFound", path, TextUtil.Truncate(raw, 260)));
 
         int? promptTokens = TryGetInt(root, "usage", "prompt_tokens") ?? TryGetInt(root, "usage", "input_tokens");
         int? completionTokens = TryGetInt(root, "usage", "completion_tokens") ?? TryGetInt(root, "usage", "output_tokens");

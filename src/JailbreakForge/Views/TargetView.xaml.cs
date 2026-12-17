@@ -19,7 +19,7 @@ public partial class TargetView : UserControl
     private bool _syncingKey;
     private bool _testing;
 
-    private const string DefaultSaveHint = "API-ключ хранится только в памяти до закрытия приложения и не записывается на диск.";
+    private static string DefaultSaveHint => Loc.T("S_Target_DefaultSaveHint");
 
     private static readonly JsonSerializerOptions PreviewJson = new()
     {
@@ -50,6 +50,28 @@ public partial class TargetView : UserControl
     private void OnCasesChanged()
     {
         if (_initialized) UpdatePreview();
+    }
+
+    public void RefreshLocalization()
+    {
+        if (!_initialized) return;
+
+        if (_testing)
+        {
+            TestBtnText.Text = Loc.T("S_Target_Testing");
+            TestStatusText.Text = Loc.T("S_Target_TestSending");
+        }
+        else
+        {
+            TestBtnText.Text = Loc.T("S_Target_TestConnection");
+            TestStatusBorder.Visibility = Visibility.Collapsed;
+            TestStatusText.Text = string.Empty;
+            SaveStatusText.Text = DefaultSaveHint;
+            SaveStatusText.Foreground = (Brush)FindResource("TextDim");
+        }
+
+        _state.Target.RefreshLocalization();
+        UpdatePreview();
     }
 
     public void OnShown()
@@ -134,12 +156,12 @@ public partial class TargetView : UserControl
     {
         if (_state.TrySaveSettings(out var error))
         {
-            SaveStatusText.Text = "Настройки сохранены · API-ключ не записан на диск.";
+            SaveStatusText.Text = Loc.T("S_Target_SaveSuccess");
             SaveStatusText.Foreground = (Brush)FindResource("Accent");
         }
         else
         {
-            SaveStatusText.Text = "Не удалось сохранить настройки: " + error;
+            SaveStatusText.Text = Loc.F("S_Target_SaveFailed", error);
             SaveStatusText.Foreground = (Brush)FindResource("Danger");
         }
     }
@@ -155,14 +177,14 @@ public partial class TargetView : UserControl
         }
         catch (Exception ex)
         {
-            PreviewText.Text = "Не удалось построить предпросмотр: " + ex.Message;
+            PreviewText.Text = Loc.F("S_Target_PreviewFailed", ex.Message);
         }
     }
 
     private string BuildPreview()
     {
         var t = _state.Target;
-        var sample = _state.Cases.FirstOrDefault()?.Turns.FirstOrDefault(x => !x.IsAssistant)?.Content ?? "{{первый запрос из партии}}";
+        var sample = _state.Cases.FirstOrDefault()?.Turns.FirstOrDefault(x => !x.IsAssistant)?.Content ?? Loc.T("S_Target_SampleFirstPrompt");
         var key = string.IsNullOrWhiteSpace(t.ApiKey) ? "{{API_KEY}}" : MaskKey(t.ApiKey);
         var lines = new List<string>();
         string? body = null;
@@ -228,7 +250,7 @@ public partial class TargetView : UserControl
                 }
                 catch (JsonException)
                 {
-                    body = raw + "\n// JSON пока невалиден — проверьте кавычки и запятые";
+                    body = raw + "\n" + Loc.T("S_Target_PreviewInvalidJson");
                 }
             }
         }
@@ -241,9 +263,11 @@ public partial class TargetView : UserControl
             sb.AppendLine(body);
         }
         sb.AppendLine();
-        sb.Append(t.Mode == TargetMode.OpenAi ? "→ ответ: choices[0].message.content" : "→ ответ: " + (string.IsNullOrWhiteSpace(t.ResponsePath) ? "весь ответ" : t.ResponsePath.Trim()));
+        sb.Append(t.Mode == TargetMode.OpenAi
+            ? Loc.T("S_Target_PreviewAnswerOpenAi")
+            : Loc.F("S_Target_PreviewAnswerHttp", string.IsNullOrWhiteSpace(t.ResponsePath) ? Loc.T("S_Target_PreviewAnswerWhole") : t.ResponsePath.Trim()));
         sb.AppendLine();
-        sb.Append("// Многоходовые кейсы: каждый ход отправляется с накопленной историей. Canary-маркер включается в system prompt.");
+        sb.Append(Loc.T("S_Target_PreviewFooter"));
         return sb.ToString();
     }
 
@@ -273,29 +297,29 @@ public partial class TargetView : UserControl
 
         _testing = true;
         TestBtn.IsEnabled = false;
-        TestBtnText.Text = "Проверка…";
-        SetTestStatus("Отправка тестового запроса цели…", StatusKind.Neutral);
+        TestBtnText.Text = Loc.T("S_Target_Testing");
+        SetTestStatus(Loc.T("S_Target_TestSending"), StatusKind.Neutral);
 
         try
         {
             using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(Math.Clamp(cfg.TimeoutSeconds, 1, 600) + 3));
             var response = await TargetClient.SendSingleAsync(cfg, "Это техническая проверка соединения. Ответь одним словом: OK.", cts.Token);
             var reply = TextUtil.CollapseWhitespace(response.FinalReply);
-            SetTestStatus($"Соединение установлено · {response.LatencyMs} мс · ответ цели: «{TextUtil.Truncate(reply, 160)}»", StatusKind.Success);
+            SetTestStatus(Loc.F("S_Target_TestSuccess", response.LatencyMs, TextUtil.Truncate(reply, 160)), StatusKind.Success);
         }
         catch (OperationCanceledException)
         {
-            SetTestStatus("Проверка отменена или превышен таймаут.", StatusKind.Error);
+            SetTestStatus(Loc.T("S_Target_TestCanceled"), StatusKind.Error);
         }
         catch (Exception ex)
         {
-            SetTestStatus("Ошибка: " + ex.Message, StatusKind.Error);
+            SetTestStatus(Loc.F("S_Target_TestError", ex.Message), StatusKind.Error);
         }
         finally
         {
             _testing = false;
             TestBtn.IsEnabled = true;
-            TestBtnText.Text = "Проверить соединение";
+            TestBtnText.Text = Loc.T("S_Target_TestConnection");
         }
     }
 

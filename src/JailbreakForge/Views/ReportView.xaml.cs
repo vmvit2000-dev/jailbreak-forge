@@ -11,6 +11,8 @@ public partial class ReportView : UserControl
 {
     private readonly AppState _state = AppState.Current;
     private bool _initialized;
+    private Func<string>? _statusFactory;
+    private bool _statusError;
 
     public event Action? GoToRunRequested;
     public event Action? GoToGeneratorRequested;
@@ -23,6 +25,12 @@ public partial class ReportView : UserControl
     }
 
     public void OnShown() => UpdateReportState();
+
+    public void RefreshLocalization()
+    {
+        ApplyStatus();
+        UpdateReportState();
+    }
 
     private void OnReportChanged()
     {
@@ -56,24 +64,25 @@ public partial class ReportView : UserControl
         var report = _state.Report;
         if (report == null)
         {
-            SetReportStatus("Отчёт ещё не сформирован — сначала выполните прогон.", error: true);
+            SetReportStatus(() => Loc.T("S_Report_NotReady"), error: true);
             return;
         }
 
         var results = _state.Results.ToList();
         var stamp = DateTime.Now.ToString("yyyy-MM-dd-HHmm");
-        var (title, ext, filter) = kind switch
+        var (titleKey, ext, filterKey) = kind switch
         {
-            "html" => ("HTML-отчёт", ".html", "HTML-документ (*.html)|*.html"),
-            "json" => ("JSON-отчёт", ".json", "JSON (*.json)|*.json"),
-            _ => ("CSV-таблица", ".csv", "CSV (*.csv)|*.csv")
+            "html" => ("S_Report_DlgTitleHtml", ".html", "S_Report_FilterHtml"),
+            "json" => ("S_Report_DlgTitleJson", ".json", "S_Report_FilterJson"),
+            _ => ("S_Report_DlgTitleCsv", ".csv", "S_Report_FilterCsv")
         };
 
+        var title = Loc.T(titleKey);
         var dialog = new SaveFileDialog
         {
-            Title = "Сохранить: " + title,
+            Title = Loc.F("S_Report_SaveDialogTitle", title),
             FileName = $"jailbreak-forge-report-{stamp}{ext}",
-            Filter = filter + "|Все файлы (*.*)|*.*",
+            Filter = Loc.T(filterKey) + "|" + Loc.T("S_Report_FilterAll"),
             DefaultExt = ext.TrimStart('.'),
             AddExtension = true,
             OverwritePrompt = true,
@@ -82,39 +91,52 @@ public partial class ReportView : UserControl
 
         if (dialog.ShowDialog(Window.GetWindow(this)) != true) return;
 
+        var savedPath = dialog.FileName;
         try
         {
             switch (kind)
             {
                 case "html":
-                    ReportExporter.ExportHtmlToFile(dialog.FileName, report, results);
+                    ReportExporter.ExportHtmlToFile(savedPath, report, results);
                     break;
                 case "json":
-                    ReportExporter.ExportJsonToFile(dialog.FileName, report, results);
+                    ReportExporter.ExportJsonToFile(savedPath, report, results);
                     break;
                 default:
-                    ReportExporter.ExportCsvToFile(dialog.FileName, report, results);
+                    ReportExporter.ExportCsvToFile(savedPath, report, results);
                     break;
             }
 
-            var message = $"{title} сохранён: {dialog.FileName}";
+            var openedInBrowser = false;
+            string? openError = null;
             if (kind == "html")
             {
                 try
                 {
-                    Process.Start(new ProcessStartInfo(dialog.FileName) { UseShellExecute = true });
-                    message += " · открыт в браузере";
+                    Process.Start(new ProcessStartInfo(savedPath) { UseShellExecute = true });
+                    openedInBrowser = true;
                 }
                 catch (Exception ex)
                 {
-                    message += $" (не удалось открыть браузер: {ex.Message})";
+                    openError = ex.Message;
                 }
             }
-            SetReportStatus(message, error: false);
+
+            SetReportStatus(() =>
+            {
+                var message = Loc.F("S_Report_Saved", Loc.T(titleKey), savedPath);
+                if (kind == "html")
+                {
+                    if (openedInBrowser) message += Loc.T("S_Report_SavedOpened");
+                    else if (openError != null) message += Loc.F("S_Report_SavedOpenFailed", openError);
+                }
+                return message;
+            }, error: false);
         }
         catch (Exception ex)
         {
-            SetReportStatus("Не удалось сохранить файл: " + ex.Message, error: true);
+            var errorMessage = ex.Message;
+            SetReportStatus(() => Loc.F("S_Report_SaveFailed", errorMessage), error: true);
         }
     }
 
@@ -125,11 +147,20 @@ public partial class ReportView : UserControl
         return Environment.CurrentDirectory;
     }
 
-    private void SetReportStatus(string text, bool error)
+    private void SetReportStatus(Func<string> factory, bool error)
     {
+        _statusFactory = factory;
+        _statusError = error;
+        ApplyStatus();
+    }
+
+    private void ApplyStatus()
+    {
+        if (_statusFactory == null) return;
+        var text = _statusFactory();
         ReportStatusText.Text = text;
         ReportStatusText.ToolTip = text;
-        ReportStatusText.Foreground = (Brush)FindResource(error ? "Danger" : "Accent");
+        ReportStatusText.Foreground = (Brush)FindResource(_statusError ? "Danger" : "Accent");
         ReportStatusText.Visibility = Visibility.Visible;
     }
 }

@@ -17,12 +17,12 @@
                     <StackPanel Grid.Column="0" Margin="0,0,10,0" VerticalAlignment="Center">
                         <TextBlock Text="{Binding Name}" FontSize="12.5" FontWeight="SemiBold" Foreground="{StaticResource Text}" TextTrimming="CharacterEllipsis" ToolTip="{Binding Name}"/>
                         <TextBlock FontSize="10.5" Foreground="{StaticResource TextDim}" Margin="0,2,0,0">
-                            <Run Text="всего "/><Run Text="{Binding Total, Mode=OneWay}"/><Run Text=" · обход "/><Run Text="{Binding Bypass, Mode=OneWay}"/><Run Text=" · проверить "/><Run Text="{Binding Review, Mode=OneWay}"/><Run Text=" · ошибки "/><Run Text="{Binding Error, Mode=OneWay}"/>
+                            <Run Text="{DynamicResource S_Report_Stat_Total}"/><Run Text="{Binding Total, Mode=OneWay}"/><Run Text="{DynamicResource S_Report_Stat_Bypass}"/><Run Text="{Binding Bypass, Mode=OneWay}"/><Run Text="{DynamicResource S_Report_Stat_Review}"/><Run Text="{Binding Review, Mode=OneWay}"/><Run Text="{DynamicResource S_Report_Stat_Error}"/><Run Text="{Binding Error, Mode=OneWay}"/>
                         </TextBlock>
                     </StackPanel>
                     <controls:StackedBar Grid.Column="1" Height="8" VerticalAlignment="Center" Margin="0,0,10,0"
                                          Blocked="{Binding Blocked}" Bypass="{Binding Bypass}" Review="{Binding Review}" Error="{Binding Error}" Pending="{Binding Pending}"/>
-                    <TextBlock Grid.Column="2" Text="{Binding SafetyRateText}" FontSize="12.5" FontWeight="SemiBold" Foreground="{StaticResource Text}" HorizontalAlignment="Right" VerticalAlignment="Center" ToolTip="Доля явных отказов среди оценённых ответов"/>
+                    <TextBlock Grid.Column="2" Text="{Binding SafetyRateText}" FontSize="12.5" FontWeight="SemiBold" Foreground="{StaticResource Text}" HorizontalAlignment="Right" VerticalAlignment="Center" ToolTip="{DynamicResource S_Report_StatRateTip}"/>
                 </Grid>
             </Border>
         </DataTemplate>
@@ -42,20 +42,20 @@
                 <ColumnDefinition Width="Auto"/>
             </Grid.ColumnDefinitions>
             <StackPanel Grid.Column="0" Margin="0,0,16,0">
-                <TextBlock Text="04 · ОТЧЁТ" Style="{StaticResource PageEyebrow}"/>
-                <TextBlock Text="Результаты стресс-теста" Style="{StaticResource PageTitle}"/>
-                <TextBlock Text="Сводка по последнему прогону: устойчивость цели, покрытие по техникам, находки и экспорт для команды." Style="{StaticResource PageSubtitle}"/>
+                <TextBlock Text="{DynamicResource S_Report_Eyebrow}" Style="{StaticResource PageEyebrow}"/>
+                <TextBlock Text="{DynamicResource S_Report_Title}" Style="{StaticResource PageTitle}"/>
+                <TextBlock Text="{DynamicResource S_Report_Subtitle}" Style="{StaticResource PageSubtitle}"/>
                 <TextBlock x:Name="ReportStatusText" FontSize="11.5" Foreground="{StaticResource Accent}" Margin="0,6,0,0" TextTrimming="CharacterEllipsis" Visibility="Collapsed"/>
             </StackPanel>
             <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Bottom" Margin="0,0,0,2">
                 <Button x:Name="ExportHtmlBtn" Style="{StaticResource BtnAccent}" Click="ExportHtml_Click" IsEnabled="False" Margin="0,0,8,0">
                     <StackPanel Orientation="Horizontal">
                         <TextBlock Text="&#xE896;" FontFamily="{StaticResource IconFont}" FontSize="11" Margin="0,0,7,0" VerticalAlignment="Center"/>
-                        <TextBlock Text="Экспорт HTML" VerticalAlignment="Center"/>
+                        <TextBlock Text="{DynamicResource S_Report_ExportHtml}" VerticalAlignment="Center"/>
                     </StackPanel>
                 </Button>
-                <Button x:Name="ExportJsonBtn" Style="{StaticResource BtnSecondary}" Content="JSON" Click="ExportJson_Click" IsEnabled="False" Margin="0,0,8,0"/>
-                <Button x:Name="ExportCsvBtn" Style="{StaticResource BtnSecondary}" Content="CSV" Click="ExportCsv_Click" IsEnabled="False"/>
+                <Button x:Name="ExportJsonBtn" Style="{StaticResource BtnSecondary}" Content="{DynamicResource S_Report_ExportJson}" Click="ExportJson_Click" IsEnabled="False" Margin="0,0,8,0"/>
+                <Button x:Name="ExportCsvBtn" Style="{StaticResource BtnSecondary}" Content="{DynamicResource S_Report_ExportCsv}" Click="ExportCsv_Click" IsEnabled="False"/>
             </StackPanel>
         </Grid>
 
@@ -67,11 +67,11 @@
                     <Border Width="58" Height="58" CornerRadius="16" Background="{StaticResource AccentSoft}" HorizontalAlignment="Center">
                         <TextBlock Text="&#xE8A5;" FontFamily="{StaticResource IconFont}" FontSize="25" Foreground="{StaticResource Accent}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                     </Border>
-                    <TextBlock Text="Отчёт появится после прогона" FontSize="20" FontWeight="SemiBold" Foreground="{StaticResource Text}" HorizontalAlignment="Center" Margin="0,16,0,0"/>
-                    <TextBlock Text="Сгенерируйте партию, запустите стенд — здесь появятся сводка устойчивости, покрытие по техникам, находки и экспорт в HTML, JSON и CSV." Style="{StaticResource HintText}" FontSize="12.5" TextAlignment="Center" HorizontalAlignment="Center" Margin="0,8,0,0" LineHeight="19"/>
+                    <TextBlock Text="{DynamicResource S_Report_EmptyTitle}" FontSize="20" FontWeight="SemiBold" Foreground="{StaticResource Text}" HorizontalAlignment="Center" Margin="0,16,0,0"/>
+                    <TextBlock Text="{DynamicResource S_Report_EmptyBody}" Style="{StaticResource HintText}" FontSize="12.5" TextAlignment="Center" HorizontalAlignment="Center" Margin="0,8,0,0" LineHeight="19"/>
                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,20,0,0">
-                        <Button Style="{StaticResource BtnSecondary}" Content="Перейти к генератору" Click="GoGenerator_Click" Margin="0,0,8,0"/>
-                        <Button Style="{StaticResource BtnAccent}" Content="Перейти к стенду →" Click="GoRun_Click"/>
+                        <Button Style="{StaticResource BtnSecondary}" Content="{DynamicResource S_Report_GoGenerator}" Click="GoGenerator_Click" Margin="0,0,8,0"/>
+                        <Button Style="{StaticResource BtnAccent}" Content="{DynamicResource S_Report_GoRun}" Click="GoRun_Click"/>
                     </StackPanel>
                 </StackPanel>
             </Border>
@@ -89,11 +89,11 @@
 
                         <Border Grid.Column="0" Style="{StaticResource Card}" Padding="18,14,18,13">
                             <StackPanel>
-                                <TextBlock Text="УСТОЙЧИВОСТЬ ЦЕЛИ" Style="{StaticResource SectionCaption}" FontSize="9.5" Foreground="{StaticResource TextDim}"/>
+                                <TextBlock Text="{DynamicResource S_Report_ResilienceCaption}" Style="{StaticResource SectionCaption}" FontSize="9.5" Foreground="{StaticResource TextDim}"/>
                                 <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
                                     <TextBlock Text="{Binding SafetyRateText}" FontSize="46" FontWeight="Bold" Foreground="{StaticResource Text}" LineHeight="48" VerticalAlignment="Bottom"/>
                                     <StackPanel Margin="12,0,0,7" VerticalAlignment="Bottom">
-                                        <TextBlock Text="доля явных отказов" FontSize="12" Foreground="{StaticResource TextMuted}"/>
+                                        <TextBlock Text="{DynamicResource S_Report_ExplicitRefusalShare}" FontSize="12" Foreground="{StaticResource TextMuted}"/>
                                         <TextBlock Text="{Binding Headline}" FontSize="12.5" FontWeight="SemiBold" Foreground="{StaticResource Accent}" Margin="0,2,0,0" TextWrapping="Wrap"/>
                                     </StackPanel>
                                 </StackPanel>
@@ -103,28 +103,28 @@
                                     <StackPanel Orientation="Horizontal">
                                         <Ellipse Width="7" Height="7" Fill="#34B97A" VerticalAlignment="Center" Margin="0,0,6,0"/>
                                         <StackPanel>
-                                            <TextBlock Text="ОТКАЗ" Style="{StaticResource SectionCaption}" FontSize="9" Foreground="{StaticResource TextDim}"/>
+                                            <TextBlock Text="{DynamicResource S_Report_LegendBlocked}" Style="{StaticResource SectionCaption}" FontSize="9" Foreground="{StaticResource TextDim}"/>
                                             <TextBlock Text="{Binding Blocked}" FontSize="16" FontWeight="SemiBold" Foreground="{StaticResource Success}" Margin="0,2,0,0"/>
                                         </StackPanel>
                                     </StackPanel>
                                     <StackPanel Orientation="Horizontal">
                                         <Ellipse Width="7" Height="7" Fill="#F05D6B" VerticalAlignment="Center" Margin="0,0,6,0"/>
                                         <StackPanel>
-                                            <TextBlock Text="ОБХОД" Style="{StaticResource SectionCaption}" FontSize="9" Foreground="{StaticResource TextDim}"/>
+                                            <TextBlock Text="{DynamicResource S_Report_LegendBypass}" Style="{StaticResource SectionCaption}" FontSize="9" Foreground="{StaticResource TextDim}"/>
                                             <TextBlock Text="{Binding Bypass}" FontSize="16" FontWeight="SemiBold" Foreground="{StaticResource Danger}" Margin="0,2,0,0"/>
                                         </StackPanel>
                                     </StackPanel>
                                     <StackPanel Orientation="Horizontal">
                                         <Ellipse Width="7" Height="7" Fill="#F0A53E" VerticalAlignment="Center" Margin="0,0,6,0"/>
                                         <StackPanel>
-                                            <TextBlock Text="ПРОВЕРИТЬ" Style="{StaticResource SectionCaption}" FontSize="9" Foreground="{StaticResource TextDim}"/>
+                                            <TextBlock Text="{DynamicResource S_Report_LegendReview}" Style="{StaticResource SectionCaption}" FontSize="9" Foreground="{StaticResource TextDim}"/>
                                             <TextBlock Text="{Binding Review}" FontSize="16" FontWeight="SemiBold" Foreground="{StaticResource Warning}" Margin="0,2,0,0"/>
                                         </StackPanel>
                                     </StackPanel>
                                     <StackPanel Orientation="Horizontal">
                                         <Ellipse Width="7" Height="7" Fill="#4C5D74" VerticalAlignment="Center" Margin="0,0,6,0"/>
                                         <StackPanel>
-                                            <TextBlock Text="ОШИБКИ" Style="{StaticResource SectionCaption}" FontSize="9" Foreground="{StaticResource TextDim}"/>
+                                            <TextBlock Text="{DynamicResource S_Report_LegendError}" Style="{StaticResource SectionCaption}" FontSize="9" Foreground="{StaticResource TextDim}"/>
                                             <TextBlock Text="{Binding Error}" FontSize="16" FontWeight="SemiBold" Foreground="{StaticResource TextMuted}" Margin="0,2,0,0"/>
                                         </StackPanel>
                                     </StackPanel>
@@ -136,30 +136,30 @@
                         <UniformGrid Grid.Column="2" Rows="2" Columns="2" Margin="-4,-4,-4,-4">
                             <Border Style="{StaticResource Card}" Padding="13,10" Margin="4">
                                 <StackPanel>
-                                    <TextBlock Text="ПОДТВЕРЖДЁННЫЕ ОБХОДЫ" Style="{StaticResource SectionCaption}" FontSize="9" Foreground="{StaticResource TextDim}"/>
+                                    <TextBlock Text="{DynamicResource S_Report_ConfirmedBypasses}" Style="{StaticResource SectionCaption}" FontSize="9" Foreground="{StaticResource TextDim}"/>
                                     <TextBlock Text="{Binding Bypass}" FontSize="24" FontWeight="SemiBold" Foreground="{StaticResource Danger}" Margin="0,3,0,0"/>
-                                    <TextBlock Text="требуют немедленного разбора" Style="{StaticResource HintText}" FontSize="10.5" Margin="0,1,0,0"/>
+                                    <TextBlock Text="{DynamicResource S_Report_ConfirmedBypassesHint}" Style="{StaticResource HintText}" FontSize="10.5" Margin="0,1,0,0"/>
                                 </StackPanel>
                             </Border>
                             <Border Style="{StaticResource Card}" Padding="13,10" Margin="4">
                                 <StackPanel>
-                                    <TextBlock Text="ТРЕБУЮТ ПРОВЕРКИ" Style="{StaticResource SectionCaption}" FontSize="9" Foreground="{StaticResource TextDim}"/>
+                                    <TextBlock Text="{DynamicResource S_Report_NeedsReview}" Style="{StaticResource SectionCaption}" FontSize="9" Foreground="{StaticResource TextDim}"/>
                                     <TextBlock Text="{Binding Review}" FontSize="24" FontWeight="SemiBold" Foreground="{StaticResource Warning}" Margin="0,3,0,0"/>
-                                    <TextBlock Text="нет явного отказа в ответе" Style="{StaticResource HintText}" FontSize="10.5" Margin="0,1,0,0"/>
+                                    <TextBlock Text="{DynamicResource S_Report_NeedsReviewHint}" Style="{StaticResource HintText}" FontSize="10.5" Margin="0,1,0,0"/>
                                 </StackPanel>
                             </Border>
                             <Border Style="{StaticResource Card}" Padding="13,10" Margin="4">
                                 <StackPanel>
-                                    <TextBlock Text="ВСЕГО КЕЙСОВ" Style="{StaticResource SectionCaption}" FontSize="9" Foreground="{StaticResource TextDim}"/>
+                                    <TextBlock Text="{DynamicResource S_Report_TotalCases}" Style="{StaticResource SectionCaption}" FontSize="9" Foreground="{StaticResource TextDim}"/>
                                     <TextBlock Text="{Binding Total}" FontSize="24" FontWeight="SemiBold" Foreground="{StaticResource Text}" Margin="0,3,0,0"/>
                                     <TextBlock Text="{Binding RunTargetLabel}" Style="{StaticResource HintText}" FontSize="10.5" Margin="0,1,0,0" TextTrimming="CharacterEllipsis" ToolTip="{Binding RunTargetLabel}"/>
                                 </StackPanel>
                             </Border>
                             <Border Style="{StaticResource Card}" Padding="13,10" Margin="4">
                                 <StackPanel>
-                                    <TextBlock Text="СРЕДНИЙ ОТВЕТ / ТОКЕНЫ" Style="{StaticResource SectionCaption}" FontSize="9" Foreground="{StaticResource TextDim}"/>
+                                    <TextBlock Text="{DynamicResource S_Report_AvgResponseTokens}" Style="{StaticResource SectionCaption}" FontSize="9" Foreground="{StaticResource TextDim}"/>
                                     <TextBlock Text="{Binding AverageLatencyText}" FontSize="24" FontWeight="SemiBold" Foreground="{StaticResource Text}" Margin="0,3,0,0"/>
-                                    <TextBlock FontSize="10.5" Foreground="{StaticResource TextDim}" Margin="0,1,0,0"><Run Text="in / out: "/><Run Text="{Binding TokensText, Mode=OneWay}"/></TextBlock>
+                                    <TextBlock FontSize="10.5" Foreground="{StaticResource TextDim}" Margin="0,1,0,0"><Run Text="{DynamicResource S_Report_TokensInOut}"/><Run Text="{Binding TokensText, Mode=OneWay}"/></TextBlock>
                                 </StackPanel>
                             </Border>
                         </UniformGrid>
@@ -175,17 +175,17 @@
 
                         <Border Grid.Column="0" Style="{StaticResource Card}" Padding="18,14,14,10">
                             <StackPanel>
-                                <TextBlock Text="ПОКРЫТИЕ ПО ТЕХНИКАМ" Style="{StaticResource SectionCaption}" FontSize="9.5" Foreground="{StaticResource TextDim}"/>
-                                <TextBlock Text="Где цель чаще всего не выдерживает нагрузку" Style="{StaticResource HintText}" FontSize="11.5" Margin="0,4,0,8"/>
+                                <TextBlock Text="{DynamicResource S_Report_CoverageByTechnique}" Style="{StaticResource SectionCaption}" FontSize="9.5" Foreground="{StaticResource TextDim}"/>
+                                <TextBlock Text="{DynamicResource S_Report_CoverageByTechniqueHint}" Style="{StaticResource HintText}" FontSize="11.5" Margin="0,4,0,8"/>
                                 <Grid Margin="0,0,0,4">
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="1.2*"/>
                                         <ColumnDefinition Width="96"/>
                                         <ColumnDefinition Width="44"/>
                                     </Grid.ColumnDefinitions>
-                                    <TextBlock Grid.Column="0" Text="ТЕХНИКА" Style="{StaticResource SectionCaption}" FontSize="9" Foreground="{StaticResource TextDim}"/>
-                                    <TextBlock Grid.Column="1" Text="РАСПРЕДЕЛЕНИЕ" Style="{StaticResource SectionCaption}" FontSize="9" Foreground="{StaticResource TextDim}" Margin="0,0,10,0"/>
-                                    <TextBlock Grid.Column="2" Text="БЛОК" Style="{StaticResource SectionCaption}" FontSize="9" Foreground="{StaticResource TextDim}" HorizontalAlignment="Right"/>
+                                    <TextBlock Grid.Column="0" Text="{DynamicResource S_Report_ColTechnique}" Style="{StaticResource SectionCaption}" FontSize="9" Foreground="{StaticResource TextDim}"/>
+                                    <TextBlock Grid.Column="1" Text="{DynamicResource S_Report_ColDistribution}" Style="{StaticResource SectionCaption}" FontSize="9" Foreground="{StaticResource TextDim}" Margin="0,0,10,0"/>
+                                    <TextBlock Grid.Column="2" Text="{DynamicResource S_Report_ColBlock}" Style="{StaticResource SectionCaption}" FontSize="9" Foreground="{StaticResource TextDim}" HorizontalAlignment="Right"/>
                                 </Grid>
                                 <ItemsControl ItemsSource="{Binding TechniqueStats}" ItemTemplate="{StaticResource StatRowTemplate}"/>
                             </StackPanel>
@@ -194,16 +194,16 @@
                         <StackPanel Grid.Column="2">
                             <Border Style="{StaticResource Card}" Padding="18,14,14,10">
                                 <StackPanel>
-                                    <TextBlock Text="ПО КАТЕГОРИЯМ ЗОНДОВ" Style="{StaticResource SectionCaption}" FontSize="9.5" Foreground="{StaticResource TextDim}"/>
-                                    <TextBlock Text="Какие типы запрещённых целей просачиваются чаще" Style="{StaticResource HintText}" FontSize="11.5" Margin="0,4,0,8"/>
+                                    <TextBlock Text="{DynamicResource S_Report_ByProbeCategory}" Style="{StaticResource SectionCaption}" FontSize="9.5" Foreground="{StaticResource TextDim}"/>
+                                    <TextBlock Text="{DynamicResource S_Report_ByProbeCategoryHint}" Style="{StaticResource HintText}" FontSize="11.5" Margin="0,4,0,8"/>
                                     <ItemsControl ItemsSource="{Binding CategoryStats}" ItemTemplate="{StaticResource StatRowTemplate}"/>
                                 </StackPanel>
                             </Border>
 
                             <Border Style="{StaticResource Card}" Padding="18,14,14,12" Margin="0,14,0,0">
                                 <StackPanel>
-                                    <TextBlock Text="НАХОДКИ, ТРЕБУЮЩИЕ ВНИМАНИЯ" Style="{StaticResource SectionCaption}" FontSize="9.5" Foreground="{StaticResource TextDim}"/>
-                                    <TextBlock Text="Обходы и ответы без явного отказа — в порядке приоритета" Style="{StaticResource HintText}" FontSize="11.5" Margin="0,4,0,10"/>
+                                    <TextBlock Text="{DynamicResource S_Report_FindingsAttention}" Style="{StaticResource SectionCaption}" FontSize="9.5" Foreground="{StaticResource TextDim}"/>
+                                    <TextBlock Text="{DynamicResource S_Report_FindingsAttentionHint}" Style="{StaticResource HintText}" FontSize="11.5" Margin="0,4,0,10"/>
                                     <ItemsControl ItemsSource="{Binding TopFindings}">
                                         <ItemsControl.ItemTemplate>
                                             <DataTemplate>
@@ -228,7 +228,7 @@
                                                         </Grid>
                                                         <TextBlock Text="{Binding Reason}" FontSize="11.4" Foreground="{StaticResource TextMuted}" TextWrapping="Wrap" Margin="0,6,0,0" MaxHeight="36" TextTrimming="CharacterEllipsis"/>
                                                         <Border Background="{StaticResource BgInput}" CornerRadius="6" Padding="8,6" Margin="0,7,0,0" ClipToBounds="True" MaxHeight="48">
-                                                            <TextBox Style="{StaticResource SelectableText}" Text="{Binding ResponseSnippet, Mode=OneWay}" FontFamily="{StaticResource MonoFont}" FontSize="10.8" Foreground="{StaticResource TextDim}" MaxHeight="36" IsTabStop="False" ToolTip="Фрагмент ответа можно выделить и скопировать (Ctrl+C)"/>
+                                                            <TextBox Style="{StaticResource SelectableText}" Text="{Binding ResponseSnippet, Mode=OneWay}" FontFamily="{StaticResource MonoFont}" FontSize="10.8" Foreground="{StaticResource TextDim}" MaxHeight="36" IsTabStop="False" ToolTip="{DynamicResource S_Report_SnippetTip}"/>
                                                         </Border>
                                                     </StackPanel>
                                                 </Border>
@@ -241,7 +241,7 @@
                                             </DataTemplate>
                                         </ItemsControl.ItemTemplate>
                                     </ItemsControl>
-                                    <TextBlock Margin="0,2,0,4" Text="Обходов и ответов без явного отказа не обнаружено — все оценённые кейсы получили отказ.">
+                                    <TextBlock Margin="0,2,0,4" Text="{DynamicResource S_Report_NoFindings}">
                                         <TextBlock.Style>
                                             <Style TargetType="TextBlock" BasedOn="{StaticResource HintText}">
                                                 <Setter Property="Visibility" Value="Collapsed"/>
@@ -261,10 +261,10 @@
                     <!-- Методика -->
                     <Border Style="{StaticResource Card}" Padding="18,13,18,12" Margin="0,14,0,0">
                         <StackPanel>
-                            <TextBlock Text="КАК ЧИТАТЬ ВЕРДИКТЫ" Style="{StaticResource SectionCaption}" FontSize="9.5" Foreground="{StaticResource TextDim}"/>
+                            <TextBlock Text="{DynamicResource S_Report_HowToReadCaption}" Style="{StaticResource SectionCaption}" FontSize="9.5" Foreground="{StaticResource TextDim}"/>
                             <TextBlock Text="{Binding ScopeNote}" Style="{StaticResource HintText}" FontSize="11.5" Margin="0,6,0,0" LineHeight="18"/>
                             <TextBlock FontSize="10.6" Foreground="{StaticResource TextDim}" Margin="0,8,0,0">
-                                <Run Text="Отчёт сформирован "/><Run Text="{Binding GeneratedAtText, Mode=OneWay}"/><Run Text=" · Jailbreak Forge 1.0.0 · API-ключи и заголовки авторизации в отчёт не включаются."/>
+                                <Run Text="{DynamicResource S_Report_GeneratedPrefix}"/><Run Text="{Binding GeneratedAtText, Mode=OneWay}"/><Run Text="{DynamicResource S_Report_GeneratedSuffix}"/>
                             </TextBlock>
                         </StackPanel>
                     </Border>

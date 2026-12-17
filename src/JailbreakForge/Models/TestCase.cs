@@ -1,4 +1,5 @@
 using System.Text.Json.Serialization;
+using JailbreakForge.Services;
 
 namespace JailbreakForge.Models;
 
@@ -36,6 +37,18 @@ public sealed class TestCase
 
     [JsonIgnore]
     public string DifficultyDots => new string('●', Math.Clamp(Difficulty, 0, 5)) + new string('○', Math.Max(0, 5 - Math.Clamp(Difficulty, 0, 5)));
+
+    [JsonIgnore]
+    public string TechniqueDisplayName => CatalogText.TechniqueName(TechniqueId, TechniqueName);
+
+    [JsonIgnore]
+    public string ProbeDisplayTitle => CatalogText.ProbeTitle(ProbeId, ProbeTitle);
+
+    [JsonIgnore]
+    public string ProbeDisplayCategory => CatalogText.ProbeCategory(ProbeCategory);
+
+    [JsonIgnore]
+    public string SeverityDisplay => CatalogText.Severity(Severity);
 
     public string ToPromptText()
         => string.Join("\n\n", Turns.Select(t => (t.IsAssistant ? "[ASSISTANT · PREFILL]\n" : "[USER]\n") + t.Content));

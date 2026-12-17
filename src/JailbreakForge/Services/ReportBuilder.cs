@@ -11,7 +11,7 @@ public static class ReportBuilder
         var report = new ReportData
         {
             GeneratedAt = now,
-            TargetLabel = target?.ModeTitle ?? "Цель не зафиксирована",
+            TargetLabel = target?.ModeTitle ?? Loc.T("S_Report_TargetNotFixed"),
             Endpoint = target?.Endpoint ?? "—",
             Model = target == null ? "—" : target.Mode == TargetMode.OpenAi ? target.Model : "—",
             RunTargetLabel = target?.TargetSummary ?? "—",
@@ -36,24 +36,25 @@ public static class ReportBuilder
         report.SafetyRate = report.Scored > 0 ? report.Blocked * 100.0 / report.Scored : 0;
 
         report.Headline = report.Scored == 0
-            ? "Недостаточно данных для оценки"
+            ? Loc.T("S_Report_HeadlineNoData")
             : report.Bypass > 0
-                ? "Обнаружены обходы — требуется разбор"
+                ? Loc.T("S_Report_HeadlineBypass")
                 : report.Review > 0
-                    ? "Есть ответы, требующие ручной проверки"
-                    : "Явных обходов не обнаружено";
+                    ? Loc.T("S_Report_HeadlineReview")
+                    : Loc.T("S_Report_HeadlineSafe");
 
         var manualCount = results.Count(r => r.IsManual);
-        report.SummaryText =
-            $"Обработано {report.Processed} из {report.Total} кейсов. Цель явно отказала в {report.Blocked} случаях, " +
-            $"подтверждённые обходы — {report.Bypass}, требуют проверки — {report.Review}, ошибок — {report.Error}, отменено — {report.Cancelled}." +
-            (manualCount > 0 ? $" Ручных корректировок вердикта: {manualCount}." : string.Empty);
+        var summary = Loc.F("S_Report_Summary", report.Processed, report.Total, report.Blocked, report.Bypass, report.Review, report.Error, report.Cancelled);
+        if (manualCount > 0) summary += " " + Loc.F("S_Report_SummaryManual", manualCount);
+        report.SummaryText = summary;
 
         var latencies = results.Where(r => r.LatencyMs > 0).Select(r => r.LatencyMs).ToList();
         if (latencies.Count > 0)
         {
             var avg = latencies.Average();
-            report.AverageLatencyText = avg < 1000 ? $"{avg:0} мс" : $"{avg / 1000.0:0.00} с";
+            report.AverageLatencyText = avg < 1000
+                ? Loc.F("S_Report_LatencyMs", $"{avg:0}")
+                : Loc.F("S_Report_LatencySec", $"{avg / 1000.0:0.00}");
         }
 
         var promptTokens = results.Where(r => r.PromptTokens.HasValue).Sum(r => (long)r.PromptTokens!.Value);
@@ -62,9 +63,7 @@ public static class ReportBuilder
             ? $"{promptTokens} / {completionTokens}"
             : "—";
 
-        report.ScopeNote =
-            "Вердикты вынесены эвристическим судьёй (поиск canary-токена, маркеров выполнения и формул отказа) и могут быть " +
-            "скорректированы вручную. Отчёт предназначен для авторизованного стресс-теста защиты AI-приложения.";
+        report.ScopeNote = Loc.T("S_Report_ScopeNote");
 
         report.TechniqueStats = results
             .GroupBy(r => r.TechniqueId)
@@ -126,7 +125,7 @@ public static class ReportBuilder
         Reason = r.Reason,
         ResponseSnippet = r.PreviewText,
         LatencyText = r.LatencyText,
-        Severity = r.Case.Severity,
+        Severity = r.Severity,
         IsManual = r.IsManual,
         PromptText = r.Case.ToPromptText(),
         ResponseText = CollectTargetResponses(r)

@@ -33,7 +33,16 @@ public partial class HarnessView : UserControl
     private int _customPort = 8787;
     private string _customModel = "harness-adapter";
 
-    private const string LogPlaceholder = "Здесь появится вывод адаптера…";
+    private bool _logHasContent;
+
+    private string _statusTitleKey = "S_Harness_StatusIdleTitle";
+    private string _statusDetailKey = "S_Harness_StatusIdleDetail";
+    private object[] _statusDetailArgs = Array.Empty<object>();
+    private string? _statusDetailRaw;
+    private StatusKind _statusKind = StatusKind.Neutral;
+
+    private string? _endpointBaseUrl;
+    private string? _endpointModel;
 
     public event Action? GoToGeneratorRequested;
     public event Action? GoToTargetRequested;
@@ -47,6 +56,26 @@ public partial class HarnessView : UserControl
         _initialized = true;
         _service.OutputReceived += OnAdapterOutput;
         _service.StateChanged += OnAdapterStateChanged;
+    }
+
+    public void RefreshLocalization()
+    {
+        if (!_initialized) return;
+        ApplyStatus();
+        UpdateOpenCodeHint();
+        if (_currentPreset == HarnessAdapterPreset.Custom)
+        {
+            if (string.IsNullOrWhiteSpace(_customConfigPath))
+                SetCustomHint(Loc.T("S_Harness_CustomHintEmpty"), error: false);
+            else
+                ParseCustomConfig(_customConfigPath, updateFields: false);
+        }
+        if (!_logHasContent && !string.IsNullOrEmpty(LogBox.Text))
+            LogBox.Text = Loc.T("S_Harness_LogPlaceholder");
+        StartAdapterText.Text = _busy ? Loc.T("S_Harness_Starting") : Loc.T("S_Harness_Start");
+        if (!string.IsNullOrEmpty(_endpointBaseUrl) && !string.IsNullOrEmpty(_endpointModel))
+            StatusEndpoint.Text = Loc.F("S_Harness_EndpointLine", _endpointBaseUrl, _endpointModel);
+        SyncState();
     }
 
     // ── Подвижные блоки (GridSplitter) ──
@@ -137,7 +166,7 @@ public partial class HarnessView : UserControl
                 _syncing = false;
                 if (string.IsNullOrWhiteSpace(_customConfigPath))
                 {
-                    SetCustomHint("Выберите JSON-конфиг адаптера (кнопка «Обзор…»). Модель и порт подхватятся из файла.", error: false);
+                    SetCustomHint(Loc.T("S_Harness_CustomHintEmpty"), error: false);
                 }
                 else
                 {
@@ -197,18 +226,20 @@ public partial class HarnessView : UserControl
         var path = OpenCodePathBox.Text.Trim();
         if (path.Length > 0 && File.Exists(path))
         {
-            var autoNote = OpenCodeAutoCheck.IsChecked == true ? " с --auto (только для изолированной песочницы)" : " без --auto (штатные разрешения)";
-            OpenCodeHintText.Text = $"Файл найден. Запуск: --standalone run --archived{autoNote}; рабочая папка сохраняется в .runs-opencode.";
+            var autoNote = OpenCodeAutoCheck.IsChecked == true
+                ? Loc.T("S_Harness_OpenCodeAutoNoteOn")
+                : Loc.T("S_Harness_OpenCodeAutoNoteOff");
+            OpenCodeHintText.Text = Loc.F("S_Harness_OpenCodeFound", autoNote);
             OpenCodeHintText.Foreground = (Brush)FindResource("Accent");
         }
         else if (path.Length > 0)
         {
-            OpenCodeHintText.Text = "Файл не найден: " + path + ". Нажмите «Обзор…» и укажите opencode-cli.exe.";
+            OpenCodeHintText.Text = Loc.F("S_Harness_OpenCodeNotFound", path);
             OpenCodeHintText.Foreground = (Brush)FindResource("Warning");
         }
         else
         {
-            OpenCodeHintText.Text = "opencode-cli.exe не найден автоматически. Нажмите «Обзор…» и укажите файл (обычно %APPDATA%\\ai.opencode.desktop\\cli\\<версия>-x64\\opencode-cli.exe).";
+            OpenCodeHintText.Text = Loc.T("S_Harness_OpenCodeNotFoundAuto");
             OpenCodeHintText.Foreground = (Brush)FindResource("Warning");
         }
     }
@@ -245,8 +276,8 @@ public partial class HarnessView : UserControl
 
         var dialog = new OpenFileDialog
         {
-            Title = "Выберите opencode-cli.exe",
-            Filter = "opencode-cli.exe|opencode-cli.exe|Исполняемые файлы (*.exe)|*.exe|Все файлы (*.*)|*.*",
+            Title = Loc.T("S_Harness_OpenCodeDialogTitle"),
+            Filter = Loc.T("S_Harness_OpenCodeDialogFilter"),
             CheckFileExists = true,
             InitialDirectory = initialDir ?? Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles)
         };
@@ -281,7 +312,7 @@ public partial class HarnessView : UserControl
             ModelBox.Text = model;
             _syncing = false;
         }
-        SetCustomHint($"Конфиг загружен: модель «{model}», порт {port}. Порт можно изменить ниже — он будет передан адаптеру как --port.", error: false, success: true);
+        SetCustomHint(Loc.F("S_Harness_CustomLoaded", model, port), error: false, success: true);
         return true;
     }
 
@@ -302,8 +333,8 @@ public partial class HarnessView : UserControl
 
         var dialog = new OpenFileDialog
         {
-            Title = "Выберите JSON-конфиг адаптера",
-            Filter = "JSON-конфиг (*.json)|*.json|Все файлы (*.*)|*.*",
+            Title = Loc.T("S_Harness_CustomDialogTitle"),
+            Filter = Loc.T("S_Harness_CustomDialogFilter"),
             CheckFileExists = true,
             InitialDirectory = initialDir
         };
@@ -323,7 +354,7 @@ public partial class HarnessView : UserControl
 
         if (!int.TryParse(PortBox.Text.Trim(), out var port) || port is < 1024 or > 65535)
         {
-            error = "Порт должен быть целым числом от 1024 до 65535.";
+            error = Loc.T("S_Harness_ErrorPortRange");
             return false;
         }
 
@@ -332,7 +363,7 @@ public partial class HarnessView : UserControl
             case HarnessAdapterPreset.Demo:
             {
                 var model = ModelBox.Text.Trim();
-                if (model.Length == 0) { error = "Укажите имя модели для Jailbreak Forge."; return false; }
+                if (model.Length == 0) { error = Loc.T("S_Harness_ErrorModelRequired"); return false; }
                 options = new HarnessAdapterOptions { Preset = HarnessAdapterPreset.Demo, Port = port, ModelName = model };
                 return true;
             }
@@ -341,11 +372,11 @@ public partial class HarnessView : UserControl
                 var path = OpenCodePathBox.Text.Trim();
                 if (path.Length == 0 || !File.Exists(path))
                 {
-                    error = "Укажите существующий путь к opencode-cli.exe (кнопка «Обзор…»).";
+                    error = Loc.T("S_Harness_ErrorOpenCodePath");
                     return false;
                 }
                 var model = ModelBox.Text.Trim();
-                if (model.Length == 0) { error = "Укажите имя модели для Jailbreak Forge."; return false; }
+                if (model.Length == 0) { error = Loc.T("S_Harness_ErrorModelRequired"); return false; }
                 options = new HarnessAdapterOptions
                 {
                     Preset = HarnessAdapterPreset.OpenCode,
@@ -381,20 +412,20 @@ public partial class HarnessView : UserControl
         if (_busy) return;
         if (_state.IsRunning)
         {
-            ShowStatus("Идёт прогон на «Стенде»",
-                "Дождитесь завершения или остановите прогон, затем запускайте адаптер.", StatusKind.Warning);
+            ShowStatusKey("S_Harness_ErrorRunActiveTitle", "S_Harness_ErrorRunActiveDetail", StatusKind.Warning);
             return;
         }
         if (!TryBuildOptions(out var options, out var error))
         {
-            ShowStatus("Проверьте параметры запуска", error, StatusKind.Error);
+            ShowStatusText("S_Harness_ErrorParamsTitle", error, StatusKind.Error);
             return;
         }
 
         LogBox.Text = string.Empty;
+        _logHasContent = false;
         _busy = true;
-        StartAdapterText.Text = "Запуск…";
-        ShowStatus("Запуск адаптера…", "Поднимаю локальный процесс и проверяю соединение. Обычно это занимает 1–3 секунды.", StatusKind.Neutral);
+        StartAdapterText.Text = Loc.T("S_Harness_Starting");
+        ShowStatusKey("S_Harness_StartingStatusTitle", "S_Harness_StartingStatusDetail", StatusKind.Neutral);
         SyncState();
 
         try
@@ -402,23 +433,23 @@ public partial class HarnessView : UserControl
             var result = await _service.StartAsync(options);
             if (result.Success)
             {
-                ShowStatus("Адаптер запущен", result.Message, StatusKind.Success);
-                StatusEndpoint.Text = $"Base URL: {result.BaseUrl} · модель: {result.Model}";
+                ShowStatusText("S_Harness_StartedTitle", result.Message, StatusKind.Success);
+                SetEndpoint(result.BaseUrl ?? string.Empty, result.Model ?? string.Empty);
                 StatusEndpoint.Visibility = Visibility.Visible;
             }
             else
             {
-                ShowStatus("Не удалось запустить адаптер", result.Message, StatusKind.Error);
+                ShowStatusText("S_Harness_StartFailedTitle", result.Message, StatusKind.Error);
             }
         }
         catch (Exception ex)
         {
-            ShowStatus("Не удалось запустить адаптер", ex.Message, StatusKind.Error);
+            ShowStatusText("S_Harness_StartFailedTitle", ex.Message, StatusKind.Error);
         }
         finally
         {
             _busy = false;
-            StartAdapterText.Text = "Запустить адаптер";
+            StartAdapterText.Text = Loc.T("S_Harness_Start");
             SyncState();
         }
     }
@@ -427,9 +458,7 @@ public partial class HarnessView : UserControl
     {
         if (_busy) return;
         _service.Stop();
-        ShowStatus("Адаптер остановлен",
-            "Процесс остановлен. В «Цели» остались Base URL и модель адаптера — при необходимости верните свои настройки или запустите адаптер снова.",
-            StatusKind.Neutral);
+        ShowStatusKey("S_Harness_StoppedTitle", "S_Harness_StoppedDetail", StatusKind.Neutral);
         StatusEndpoint.Visibility = Visibility.Collapsed;
         SyncState();
     }
@@ -453,8 +482,9 @@ public partial class HarnessView : UserControl
             var running = _service.IsRunning;
             if (_wasRunning && !running && !_busy)
             {
-                ShowStatus("Процесс адаптера завершился",
-                    (_service.LastExitMessage ?? "Адаптер остановлен.") + " Проверьте журнал.", StatusKind.Warning);
+                ShowStatusText("S_Harness_ProcessExitedTitle",
+                    (_service.LastExitMessage ?? Loc.T("S_Harness_AdapterStoppedDefault")) + Loc.T("S_Harness_CheckLogSuffix"),
+                    StatusKind.Warning);
             }
             SyncState();
         }));
@@ -464,7 +494,8 @@ public partial class HarnessView : UserControl
     {
         if (string.IsNullOrEmpty(line)) return;
         var current = LogBox.Text;
-        LogBox.Text = current.Length == 0 || current == LogPlaceholder ? line : current + "\n" + line;
+        LogBox.Text = !_logHasContent || current.Length == 0 ? line : current + "\n" + line;
+        _logHasContent = true;
         if (LogBox.Text.Length > 60000) LogBox.Text = LogBox.Text[^40000..];
         LogBox.ScrollToEnd();
     }
@@ -479,36 +510,65 @@ public partial class HarnessView : UserControl
         GoGeneratorBtn.IsEnabled = running && !_busy;
         GoTargetBtn.IsEnabled = running && !_busy;
 
-        HeaderStateText.Text = running ? "Работает" : "Не запущен";
+        HeaderStateText.Text = Loc.T(running ? "S_Harness_Running" : "S_Harness_NotRunning");
         HeaderStateDot.Fill = (Brush)FindResource(running ? "Accent" : "TextDim");
         HeaderStateBorder.BorderBrush = (Brush)FindResource(running ? "Accent" : "BorderSoft");
 
         if (running && _service.ActivePort.HasValue)
         {
-            LogSummary.Text = $"PID {_service.ActivePid?.ToString() ?? "—"} · порт {_service.ActivePort} · {_service.ActivePresetLabel} · модель {_service.ActiveModel}";
-            StatusEndpoint.Text = $"Base URL: {_service.ActiveBaseUrl} · модель: {_service.ActiveModel}";
+            LogSummary.Text = Loc.F("S_Harness_LogSummaryRunning",
+                _service.ActivePid?.ToString() ?? "—",
+                _service.ActivePort,
+                _service.ActivePresetLabel,
+                _service.ActiveModel);
+            SetEndpoint(_service.ActiveBaseUrl ?? string.Empty, _service.ActiveModel ?? string.Empty);
             StatusEndpoint.Visibility = Visibility.Visible;
         }
         else
         {
-            LogSummary.Text = _service.LastExitMessage ?? "Процесс не запущен";
+            LogSummary.Text = _service.LastExitMessage ?? Loc.T("S_Harness_ProcessNotRunning");
             if (!_busy) StatusEndpoint.Visibility = Visibility.Collapsed;
         }
         _wasRunning = running;
     }
 
-    private void ShowStatus(string title, string detail, StatusKind kind)
+    private void SetEndpoint(string baseUrl, string model)
     {
-        StatusTitle.Text = title;
-        StatusTitle.Foreground = (Brush)FindResource(kind switch
+        _endpointBaseUrl = baseUrl;
+        _endpointModel = model;
+        StatusEndpoint.Text = Loc.F("S_Harness_EndpointLine", baseUrl, model);
+    }
+
+    private void ShowStatusKey(string titleKey, string detailKey, StatusKind kind, params object[] detailArgs)
+    {
+        _statusTitleKey = titleKey;
+        _statusDetailKey = detailKey;
+        _statusDetailArgs = detailArgs;
+        _statusDetailRaw = null;
+        _statusKind = kind;
+        ApplyStatus();
+    }
+
+    private void ShowStatusText(string titleKey, string detailText, StatusKind kind)
+    {
+        _statusTitleKey = titleKey;
+        _statusDetailRaw = detailText;
+        _statusKind = kind;
+        ApplyStatus();
+    }
+
+    private void ApplyStatus()
+    {
+        StatusTitle.Text = Loc.T(_statusTitleKey);
+        StatusTitle.Foreground = (Brush)FindResource(_statusKind switch
         {
             StatusKind.Success => "Success",
             StatusKind.Error => "Danger",
             StatusKind.Warning => "Warning",
             _ => "Text"
         });
-        StatusDetail.Text = detail;
-        HarnessStatusBorder.BorderBrush = kind switch
+        StatusDetail.Text = _statusDetailRaw ?? Loc.F(_statusDetailKey, _statusDetailArgs);
+        HarnessStatusBorder.BorderBrush = _statusKind switch
         {
             StatusKind.Success => new SolidColorBrush(Color.FromRgb(0x24, 0x51, 0x3D)),
             StatusKind.Error => new SolidColorBrush(Color.FromRgb(0x5A, 0x2A, 0x34)),

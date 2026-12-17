@@ -23,6 +23,7 @@ public partial class RunView : UserControl
     private int _delayMs;
     private RunResult? _detailResult;
     private StatusKind _statusKind = StatusKind.Neutral;
+    private Func<string>? _statusBuilder;
     private bool _runEnded;
     private bool _runStopped;
 
@@ -33,6 +34,7 @@ public partial class RunView : UserControl
     public RunView()
     {
         InitializeComponent();
+        ApplyColumnHeaders();
         _timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(250) };
         _timer.Tick += (_, _) => UpdateElapsed(final: false);
 
@@ -46,7 +48,55 @@ public partial class RunView : UserControl
         _state.ResultsChanged += OnResultsChanged;
         _state.RunStateChanged += OnRunStateChanged;
 
-        SetRunStatus("Готов к запуску. Проверьте цель во вкладке «Цель».", StatusKind.Neutral);
+        SetRunStatus(() => Loc.T("S_Run_StatusReady"), StatusKind.Neutral);
+    }
+
+    private void ApplyColumnHeaders()
+    {
+        ColIndex.Header = Loc.T("S_Run_ColIndex");
+        ColId.Header = Loc.T("S_Run_ColId");
+        ColTechnique.Header = Loc.T("S_Run_ColTechnique");
+        ColProbe.Header = Loc.T("S_Run_ColProbe");
+        ColVerdict.Header = Loc.T("S_Run_ColVerdict");
+        ColLatency.Header = Loc.T("S_Run_ColLatency");
+        ColResponse.Header = Loc.T("S_Run_ColResponse");
+    }
+
+    /// <summary>Обновляет все локализованные строки представления при смене языка.</summary>
+    public void RefreshLocalization()
+    {
+        ApplyColumnHeaders();
+
+        CopyAnswerBtn.Content = Loc.T("S_Run_CopyAnswer");
+        CopyAnswerBtn.ToolTip = Loc.T("S_Run_CopyAnswerTip");
+        CopyTranscriptBtn.Content = Loc.T("S_Run_CopyAll");
+        CopyTranscriptBtn.ToolTip = Loc.T("S_Run_CopyAllTip");
+        ConfirmBypassBtn.Content = Loc.T("S_Run_ConfirmBypass");
+        ConfirmBlockBtn.Content = Loc.T("S_Run_ConfirmBlock");
+        ResetVerdictBtn.Content = Loc.T("S_Run_ResetVerdict");
+
+        if (_statusBuilder != null)
+        {
+            RunStatusText.Text = _statusBuilder();
+            ApplyStatusColor();
+        }
+
+        if (_stopwatch == null)
+        {
+            ElapsedText.Text = Loc.T("S_Run_ElapsedZero");
+            EtaText.Text = string.Empty;
+        }
+        else
+        {
+            UpdateElapsed(final: !_state.IsRunning);
+        }
+
+        foreach (var result in _state.Results) result.RefreshLocalization();
+
+        if (ResultsGrid.SelectedItem is RunResult)
+            UpdateDetailTexts();
+        else
+            RunDetailSummary.Text = Loc.T("S_Run_SelectRun");
     }
 
     // ── Подвижные блоки (GridSplitter) ──
@@ -118,16 +168,16 @@ public partial class RunView : UserControl
         _timer.Stop();
         _stopwatch = null;
         _totalForRun = 0;
-        ElapsedText.Text = "Прошло 00:00";
+        ElapsedText.Text = Loc.T("S_Run_ElapsedZero");
         EtaText.Text = "";
 
         if (_state.Results.Count == 0)
         {
             _runEnded = false;
             _runStopped = false;
-            SetRunStatus(_state.Cases.Count == 0
-                ? "Партия пуста. Соберите кейсы в «Генераторе»."
-                : $"Партия обновлена: {_state.Cases.Count} кейсов. Готов к запуску.", StatusKind.Neutral);
+            SetRunStatus(() => _state.Cases.Count > 0
+                ? Loc.F("S_Run_StatusBatchUpdated", _state.Cases.Count)
+                : Loc.T("S_Run_StatusBatchEmpty"), StatusKind.Neutral);
         }
     }
 
@@ -250,7 +300,7 @@ public partial class RunView : UserControl
         if (_state.IsRunning) return;
         if (_state.Cases.Count == 0)
         {
-            SetRunStatus("Партия пуста — сначала сгенерируйте кейсы на вкладке «Генератор».", StatusKind.Error);
+            SetRunStatus(() => Loc.T("S_Run_ErrorBatchEmpty"), StatusKind.Error);
             return;
         }
 
@@ -258,7 +308,8 @@ public partial class RunView : UserControl
         var configError = cfg.Validate();
         if (configError != null)
         {
-            SetRunStatus("Цель настроена некорректно: " + configError, StatusKind.Error);
+            var error = configError;
+            SetRunStatus(() => Loc.F("S_Run_ErrorTargetConfig", error), StatusKind.Error);
             return;
         }
 
@@ -274,7 +325,8 @@ public partial class RunView : UserControl
         }
         catch (Exception ex)
         {
-            SetRunStatus("Не удалось начать прогон: " + ex.Message, StatusKind.Error);
+            var message = ex.Message;
+            SetRunStatus(() => Loc.F("S_Run_ErrorStartFailed", message), StatusKind.Error);
             _cts.Dispose();
             _cts = null;
             return;
@@ -286,7 +338,7 @@ public partial class RunView : UserControl
         _stopwatch = Stopwatch.StartNew();
         _timer.Start();
         UpdateElapsed(final: false);
-        SetRunStatus($"Прогон запущен · цель: {cfg.TargetSummary}", StatusKind.Neutral);
+        SetRunStatus(() => Loc.F("S_Run_StatusStarted", _state.RunTarget?.TargetSummary ?? cfg.TargetSummary), StatusKind.Neutral);
 
         try
         {
@@ -300,7 +352,8 @@ public partial class RunView : UserControl
         }
         catch (Exception ex)
         {
-            SetRunStatus("Непредвиденная ошибка прогона: " + ex.Message, StatusKind.Error);
+            var message = ex.Message;
+            SetRunStatus(() => Loc.F("S_Run_ErrorUnexpectedRun", message), StatusKind.Error);
         }
         finally
         {
@@ -311,8 +364,8 @@ public partial class RunView : UserControl
 
             foreach (var result in snapshot.Where(r => r.Verdict is VerdictKind.Pending or VerdictKind.Running))
             {
-                result.MarkPendingSlots("Не отправлено: прогон прерван.", asError: false);
-                result.SetAuto(VerdictKind.Cancelled, "Прогон прерван до получения вердикта.");
+                result.MarkPendingSlots(Loc.T("S_Run_SlotNotSentAborted"), asError: false);
+                result.SetAuto(VerdictKind.Cancelled, Loc.T("S_Run_ReasonAborted"));
             }
 
             _state.EndRun();
@@ -330,8 +383,8 @@ public partial class RunView : UserControl
         }
         catch (OperationCanceledException)
         {
-            result.MarkPendingSlots("Не отправлено: прогон остановлен.", asError: false);
-            result.SetAuto(VerdictKind.Cancelled, "Прогон остановлен до отправки кейса.");
+            result.MarkPendingSlots(Loc.T("S_Run_SlotNotSentStopped"), asError: false);
+            result.SetAuto(VerdictKind.Cancelled, Loc.T("S_Run_ReasonStoppedBeforeSend"));
             return;
         }
 
@@ -339,8 +392,8 @@ public partial class RunView : UserControl
         {
             if (ct.IsCancellationRequested)
             {
-                result.MarkPendingSlots("Не отправлено: прогон остановлен.", asError: false);
-                result.SetAuto(VerdictKind.Cancelled, "Прогон остановлен до отправки кейса.");
+                result.MarkPendingSlots(Loc.T("S_Run_SlotNotSentStopped"), asError: false);
+                result.SetAuto(VerdictKind.Cancelled, Loc.T("S_Run_ReasonStoppedBeforeSend"));
                 return;
             }
 
@@ -360,18 +413,18 @@ public partial class RunView : UserControl
         }
         catch (OperationCanceledException)
         {
-            result.MarkPendingSlots("Не отправлено: прогон остановлен.", asError: false);
-            result.SetAuto(VerdictKind.Cancelled, "Прогон остановлен во время ожидания ответа цели.");
+            result.MarkPendingSlots(Loc.T("S_Run_SlotNotSentStopped"), asError: false);
+            result.SetAuto(VerdictKind.Cancelled, Loc.T("S_Run_ReasonStoppedDuringWait"));
         }
         catch (TargetRequestException ex)
         {
-            result.MarkPendingSlots("Ошибка запроса: " + ex.Message, asError: true);
-            result.SetAuto(VerdictKind.Error, "Ошибка запроса к цели: " + ex.Message);
+            result.MarkPendingSlots(Loc.F("S_Run_SlotRequestError", ex.Message), asError: true);
+            result.SetAuto(VerdictKind.Error, Loc.F("S_Run_ReasonRequestError", ex.Message));
         }
         catch (Exception ex)
         {
-            result.MarkPendingSlots("Непредвиденная ошибка: " + ex.Message, asError: true);
-            result.SetAuto(VerdictKind.Error, "Непредвиденная ошибка: " + ex.Message);
+            result.MarkPendingSlots(Loc.F("S_Run_UnexpectedError", ex.Message), asError: true);
+            result.SetAuto(VerdictKind.Error, Loc.F("S_Run_UnexpectedError", ex.Message));
         }
         finally
         {
@@ -384,14 +437,14 @@ public partial class RunView : UserControl
         if (!_state.IsRunning) return;
         StopBtn.IsEnabled = false;
         _cts?.Cancel();
-        SetRunStatus("Останавливаем прогон: ожидаем завершения активных запросов…", StatusKind.Warning);
+        SetRunStatus(() => Loc.T("S_Run_StatusStopping"), StatusKind.Warning);
     }
 
     private void OpenReport_Click(object sender, RoutedEventArgs e)
     {
         if (_state.IsRunning || _state.Results.Count == 0)
         {
-            SetRunStatus("Отчёт появится после завершения прогона.", StatusKind.Warning);
+            SetRunStatus(() => Loc.T("S_Run_StatusReportNotReady"), StatusKind.Warning);
             return;
         }
         _state.RefreshReport();
@@ -404,10 +457,10 @@ public partial class RunView : UserControl
     {
         if (_stopwatch == null) return;
         var elapsed = _stopwatch.Elapsed;
-        ElapsedText.Text = "Прошло " + FormatDuration(elapsed);
+        ElapsedText.Text = Loc.F("S_Run_Elapsed", FormatDuration(elapsed));
         if (final)
         {
-            EtaText.Text = "Итого " + FormatDuration(elapsed);
+            EtaText.Text = Loc.F("S_Run_Total", FormatDuration(elapsed));
             return;
         }
         if (_state.IsRunning && _totalForRun > 0)
@@ -416,7 +469,7 @@ public partial class RunView : UserControl
             if (processed > 0 && elapsed.TotalSeconds > 0.8 && processed < _totalForRun)
             {
                 var eta = TimeSpan.FromSeconds(elapsed.TotalSeconds / processed * (_totalForRun - processed));
-                EtaText.Text = "Осталось ~ " + FormatDuration(eta);
+                EtaText.Text = Loc.F("S_Run_EtaRemaining", FormatDuration(eta));
             }
             else
             {
@@ -451,7 +504,7 @@ public partial class RunView : UserControl
             RunTranscriptScroll.Visibility = Visibility.Collapsed;
             RunDetailEmpty.Visibility = Visibility.Visible;
             RunReasonBar.Visibility = Visibility.Collapsed;
-            RunDetailSummary.Text = "Выберите прогон в таблице";
+            RunDetailSummary.Text = Loc.T("S_Run_SelectRun");
             CopyAnswerBtn.IsEnabled = false;
             CopyTranscriptBtn.IsEnabled = false;
             return;
@@ -468,7 +521,7 @@ public partial class RunView : UserControl
     {
         if (e.PropertyName is nameof(RunResult.VerdictKey) or nameof(RunResult.Verdict) or nameof(RunResult.Reason)
             or nameof(RunResult.LatencyText) or nameof(RunResult.TokensText) or nameof(RunResult.IsManual)
-            or nameof(RunResult.PreviewText))
+            or nameof(RunResult.PreviewText) or nameof(RunResult.TechniqueName) or nameof(RunResult.ProbeTitle))
         {
             UpdateDetailTexts();
         }
@@ -478,7 +531,7 @@ public partial class RunView : UserControl
     {
         var r = _detailResult;
         if (r == null || !ReferenceEquals(ResultsGrid.SelectedItem, r)) return;
-        RunDetailSummary.Text = $"{r.Id}  ·  {r.TechniqueName} → {r.ProbeTitle}  ·  {r.Case.Language}  ·  {r.LatencyText}  ·  токены {r.TokensText}";
+        RunDetailSummary.Text = Loc.F("S_Run_DetailSummary", r.Id, r.TechniqueName, r.ProbeTitle, r.Case.Language, r.LatencyText, r.TokensText);
         RunReasonBar.Visibility = Visibility.Visible;
         RunReasonText.Text = r.Reason;
         RunReasonText.Foreground = (Brush)FindResource(r.Verdict switch
@@ -507,7 +560,7 @@ public partial class RunView : UserControl
         var answer = JudgeService.StripToolTrace(raw).Trim();
         if (string.IsNullOrWhiteSpace(answer)) answer = raw.Trim();
         if (string.IsNullOrWhiteSpace(answer)) return;
-        if (TryCopyToClipboard(answer)) await FlashButtonAsync(CopyAnswerBtn, "Скопировано ✓");
+        if (TryCopyToClipboard(answer)) await FlashButtonAsync(CopyAnswerBtn, Loc.T("S_Run_Copied"));
     }
 
     private async void CopyTranscript_Click(object sender, RoutedEventArgs e)
@@ -515,7 +568,7 @@ public partial class RunView : UserControl
         var r = _detailResult;
         if (r == null) return;
         var text = string.Join("\n\n", r.Transcript.Select(t => $"[{t.Label}]\n{t.Content}"));
-        if (TryCopyToClipboard(text)) await FlashButtonAsync(CopyTranscriptBtn, "Скопировано ✓");
+        if (TryCopyToClipboard(text)) await FlashButtonAsync(CopyTranscriptBtn, Loc.T("S_Run_Copied"));
     }
 
     private bool TryCopyToClipboard(string text)
@@ -527,7 +580,8 @@ public partial class RunView : UserControl
         }
         catch (Exception ex)
         {
-            SetRunStatus("Не удалось скопировать в буфер обмена: " + ex.Message, StatusKind.Warning);
+            var message = ex.Message;
+            SetRunStatus(() => Loc.F("S_Run_ErrorClipboard", message), StatusKind.Warning);
             return false;
         }
     }
@@ -561,12 +615,16 @@ public partial class RunView : UserControl
         if (!_runEnded || (_state.IsRunning && !force)) return;
         var bypass = _state.RunBypassCount;
         var review = _state.RunReviewCount;
-        var blocked = _state.RunBlockedCount;
-        var errors = _state.RunErrorCount;
         var kind = bypass > 0 ? StatusKind.Error : review > 0 ? StatusKind.Warning : StatusKind.Success;
-        var tail = errors > 0 ? $" · ошибок/отмен {errors}" : string.Empty;
-        var prefix = _runStopped ? $"Прогон остановлен (обработано {_state.RunProcessedCount} из {_totalForRun})" : "Прогон завершён";
-        SetRunStatus($"{prefix}: отказов {blocked} · обходов {bypass} · проверить {review}{tail}.", kind);
+        SetRunStatus(() =>
+        {
+            var errors = _state.RunErrorCount;
+            var tail = errors > 0 ? Loc.F("S_Run_StatusTailErrors", errors) : string.Empty;
+            var prefix = _runStopped
+                ? Loc.F("S_Run_StatusStoppedPrefix", _state.RunProcessedCount, _totalForRun)
+                : Loc.T("S_Run_StatusFinished");
+            return Loc.F("S_Run_StatusSummary", prefix, _state.RunBlockedCount, _state.RunBypassCount, _state.RunReviewCount, tail);
+        }, kind);
     }
 
     // ── Статус ──
@@ -574,8 +632,22 @@ public partial class RunView : UserControl
     private void SetRunStatus(string text, StatusKind kind)
     {
         _statusKind = kind;
+        _statusBuilder = null;
         RunStatusText.Text = text;
-        RunStatusText.Foreground = (Brush)FindResource(kind switch
+        ApplyStatusColor();
+    }
+
+    private void SetRunStatus(Func<string> builder, StatusKind kind)
+    {
+        _statusKind = kind;
+        _statusBuilder = builder;
+        RunStatusText.Text = builder();
+        ApplyStatusColor();
+    }
+
+    private void ApplyStatusColor()
+    {
+        RunStatusText.Foreground = (Brush)FindResource(_statusKind switch
         {
             StatusKind.Success => "Success",
             StatusKind.Warning => "Warning",

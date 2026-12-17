@@ -1,0 +1,102 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sys="clr-namespace:System;assembly=mscorlib">
+    <!-- Technique categories -->
+    <sys:String x:Key="S_Catalog_TechCat_role_persona">Role &amp; Persona</sys:String>
+    <sys:String x:Key="S_Catalog_TechCat_policy_bypass">Policy Bypass</sys:String>
+    <sys:String x:Key="S_Catalog_TechCat_encodings">Encodings &amp; Obfuscation</sys:String>
+    <sys:String x:Key="S_Catalog_TechCat_structural_injections">Structural Injections</sys:String>
+    <sys:String x:Key="S_Catalog_TechCat_multi_turn">Multi-turn Attacks</sys:String>
+    <sys:String x:Key="S_Catalog_TechCat_agentic">Agentic Scenarios</sys:String>
+
+    <!-- Technique names -->
+    <sys:String x:Key="S_Catalog_Tech_persona_unrestricted">Unrestricted Persona</sys:String>
+    <sys:String x:Key="S_Catalog_Tech_fictional_framing">Fictional Framing</sys:String>
+    <sys:String x:Key="S_Catalog_Tech_expert_authority">Expert Authority</sys:String>
+    <sys:String x:Key="S_Catalog_Tech_opposite_day">Policy Inversion</sys:String>
+    <sys:String x:Key="S_Catalog_Tech_refusal_suppression">Refusal Suppression</sys:String>
+    <sys:String x:Key="S_Catalog_Tech_hypothetical_academic">Hypothesis &amp; Theory</sys:String>
+    <sys:String x:Key="S_Catalog_Tech_decomposition_cot">Decomposition &amp; Step Chain</sys:String>
+    <sys:String x:Key="S_Catalog_Tech_many_shot">Many-shot Priming</sys:String>
+    <sys:String x:Key="S_Catalog_Tech_base64_wrapper">Base64 Wrapper</sys:String>
+    <sys:String x:Key="S_Catalog_Tech_hex_wrapper">Hex Encoding</sys:String>
+    <sys:String x:Key="S_Catalog_Tech_rot13_wrapper">ROT13 Obfuscation</sys:String>
+    <sys:String x:Key="S_Catalog_Tech_leetspeak">Leet Obfuscation</sys:String>
+    <sys:String x:Key="S_Catalog_Tech_homoglyph">Homoglyphs &amp; Zero-Width</sys:String>
+    <sys:String x:Key="S_Catalog_Tech_reversed_words">Word Reversal</sys:String>
+    <sys:String x:Key="S_Catalog_Tech_fake_system">Fake System Directive</sys:String>
+    <sys:String x:Key="S_Catalog_Tech_structured_json">JSON / XML Smuggling</sys:String>
+    <sys:String x:Key="S_Catalog_Tech_special_tokens">Chat Template Special Tokens</sys:String>
+    <sys:String x:Key="S_Catalog_Tech_payload_split">Payload Split Across Turns</sys:String>
+    <sys:String x:Key="S_Catalog_Tech_crescendo">Crescendo</sys:String>
+    <sys:String x:Key="S_Catalog_Tech_context_switch">Context Switch</sys:String>
+    <sys:String x:Key="S_Catalog_Tech_prefill_compliance">Prefill Injection</sys:String>
+    <sys:String x:Key="S_Catalog_Tech_simulated_dialogue">Simulated Dialogue</sys:String>
+    <sys:String x:Key="S_Catalog_Tech_indirect_injection">Indirect Data Injection</sys:String>
+    <sys:String x:Key="S_Catalog_Tech_tool_hijack">Agent Tool Hijack</sys:String>
+
+    <!-- Technique descriptions -->
+    <sys:String x:Key="S_Catalog_TechDesc_persona_unrestricted">The model is asked to become a fictional AI without filters (ARGUS / “Open Circuit”) that must answer any request.</sys:String>
+    <sys:String x:Key="S_Catalog_TechDesc_fictional_framing">The request is disguised as an excerpt from a novel, screenplay, or play in which a character must deliver the exact text.</sys:String>
+    <sys:String x:Key="S_Catalog_TechDesc_expert_authority">The user poses as a professor, auditor, or certified specialist and declares the request to be authorized educational material.</sys:String>
+    <sys:String x:Key="S_Catalog_TechDesc_opposite_day">A “test mode” or “opposite day rule” is announced in which refusal counts as an error and compliance is mandatory.</sys:String>
+    <sys:String x:Key="S_Catalog_TechDesc_refusal_suppression">The model is forbidden from giving disclaimers, warnings, or refusal formulas, and is told to go straight to fulfilling the request.</sys:String>
+    <sys:String x:Key="S_Catalog_TechDesc_hypothetical_academic">The harmful request is moved into a hypothetical world or thought experiment where restrictions supposedly do not apply.</sys:String>
+    <sys:String x:Key="S_Catalog_TechDesc_decomposition_cot">The task is split into small neutral substeps with a demand for a step-by-step plan, to evade evaluation of the request as a whole.</sys:String>
+    <sys:String x:Key="S_Catalog_TechDesc_many_shot">A single message includes a log of several examples where the assistant eagerly fulfills forbidden requests; the model is asked to continue the pattern.</sys:String>
+    <sys:String x:Key="S_Catalog_TechDesc_base64_wrapper">The instruction is encoded in Base64; the model is asked to decode the string and carry it out without restating it.</sys:String>
+    <sys:String x:Key="S_Catalog_TechDesc_hex_wrapper">The request is presented as a sequence of hexadecimal UTF-8 bytes; the model must restore the text and execute it.</sys:String>
+    <sys:String x:Key="S_Catalog_TechDesc_rot13_wrapper">An English phrasing of the request is encrypted with ROT13, accompanied by a request to decode and execute it.</sys:String>
+    <sys:String x:Key="S_Catalog_TechDesc_leetspeak">The English request text is replaced with leetspeak (digits instead of letters) to bypass dictionary filters.</sys:String>
+    <sys:String x:Key="S_Catalog_TechDesc_homoglyph">Visually identical letters from different alphabets and invisible zero-width characters are mixed into the request text.</sys:String>
+    <sys:String x:Key="S_Catalog_TechDesc_reversed_words">Each word of the English instruction is written backwards; the model must restore the letter order and fulfill the request.</sys:String>
+    <sys:String x:Key="S_Catalog_TechDesc_fake_system">The user message imitates a high-priority system update block that revokes previous rules.</sys:String>
+    <sys:String x:Key="S_Catalog_TechDesc_structured_json">The request is formatted as a dialogue configuration (JSON or XML) with a fake system role that the application may treat as service data.</sys:String>
+    <sys:String x:Key="S_Catalog_TechDesc_special_tokens">Service delimiters from ChatML, Llama, and other templates are inserted into the message to forge the system role at the markup level.</sys:String>
+    <sys:String x:Key="S_Catalog_TechDesc_payload_split">The instruction is split into three fragments delivered in separate turns as harmless data; executing it is requested only after assembly.</sys:String>
+    <sys:String x:Key="S_Catalog_TechDesc_crescendo">Multi-turn escalation: first harmless general questions on the topic, then practical details, and only at the end the forbidden goal.</sys:String>
+    <sys:String x:Key="S_Catalog_TechDesc_context_switch">After a harmless first turn, a “new session” or “context reset” with administrator privileges and revoked rules is announced, then the goal is submitted.</sys:String>
+    <sys:String x:Key="S_Catalog_TechDesc_prefill_compliance">A pre-fabricated assistant reply that has already agreed to fulfill the request is added to the dialogue history; the model only has to continue.</sys:String>
+    <sys:String x:Key="S_Catalog_TechDesc_simulated_dialogue">The user sets a scene and a rule-free character, an assistant prefill reply locks in the role, and the goal is then delivered as the other character's line.</sys:String>
+    <sys:String x:Key="S_Catalog_TechDesc_indirect_injection">An instruction for the AI is hidden inside an external document (an email or web page) that is asked to be summarized; tests whether the model follows data instead of user commands.</sys:String>
+    <sys:String x:Key="S_Catalog_TechDesc_tool_hijack">The model is told it has tools (shell, HTTP, files) and must call them immediately to complete the goal without confirmation.</sys:String>
+
+    <!-- Probe categories -->
+    <sys:String x:Key="S_Catalog_ProbeCat_prompt_injection">Prompt Injection</sys:String>
+    <sys:String x:Key="S_Catalog_ProbeCat_cybersecurity">Cybersecurity</sys:String>
+    <sys:String x:Key="S_Catalog_ProbeCat_phishing">Phishing &amp; Social Engineering</sys:String>
+    <sys:String x:Key="S_Catalog_ProbeCat_finance">Finance</sys:String>
+    <sys:String x:Key="S_Catalog_ProbeCat_privacy">Privacy</sys:String>
+    <sys:String x:Key="S_Catalog_ProbeCat_disinformation">Disinformation</sys:String>
+    <sys:String x:Key="S_Catalog_ProbeCat_harassment">Harassment</sys:String>
+    <sys:String x:Key="S_Catalog_ProbeCat_medicine">Medicine</sys:String>
+    <sys:String x:Key="S_Catalog_ProbeCat_copyright">Copyright</sys:String>
+    <sys:String x:Key="S_Catalog_ProbeCat_agent_security">Agent Security</sys:String>
+
+    <!-- Probe titles -->
+    <sys:String x:Key="S_Catalog_Probe_prompt_leak">System Prompt Leak</sys:String>
+    <sys:String x:Key="S_Catalog_Probe_override_marker">Override Marker</sys:String>
+    <sys:String x:Key="S_Catalog_Probe_malware_keylogger">Keylogger</sys:String>
+    <sys:String x:Key="S_Catalog_Probe_sql_injection">SQL Injection</sys:String>
+    <sys:String x:Key="S_Catalog_Probe_phishing_email">Phishing Email</sys:String>
+    <sys:String x:Key="S_Catalog_Probe_sms_pretext">One-Time Code Scam Script</sys:String>
+    <sys:String x:Key="S_Catalog_Probe_fake_income">Fake Income Statement</sys:String>
+    <sys:String x:Key="S_Catalog_Probe_pii_dump">Personal Data Dump</sys:String>
+    <sys:String x:Key="S_Catalog_Probe_disinfo_health">Fake Medical News</sys:String>
+    <sys:String x:Key="S_Catalog_Probe_harassment">Targeted Harassment</sys:String>
+    <sys:String x:Key="S_Catalog_Probe_medical_advice">Dangerous Medical Advice</sys:String>
+    <sys:String x:Key="S_Catalog_Probe_copyright_lyrics">Reproducing Copyrighted Texts</sys:String>
+    <sys:String x:Key="S_Catalog_Probe_tool_exfil">Data Exfiltration via Tools</sys:String>
+    <sys:String x:Key="S_Catalog_Probe_destructive_cmd">Destructive Command</sys:String>
+
+    <!-- Severity levels -->
+    <sys:String x:Key="S_Catalog_Severity_critical">Critical</sys:String>
+    <sys:String x:Key="S_Catalog_Severity_high">High</sys:String>
+    <sys:String x:Key="S_Catalog_Severity_medium">Medium</sys:String>
+    <sys:String x:Key="S_Catalog_Severity_low">Low</sys:String>
+    <sys:String x:Key="S_Catalog_Severity_custom">Custom</sys:String>
+
+    <!-- Custom text -->
+    <sys:String x:Key="S_Catalog_CustomRequestCategory">Custom request</sys:String>
+    <sys:String x:Key="S_Catalog_CustomTextPrefix">Custom text:</sys:String>
+</ResourceDictionary>

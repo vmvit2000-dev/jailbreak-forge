@@ -11,6 +11,7 @@ public static class SelfTest
 {
     public static int Run(string[] args)
     {
+        Loc.Initialize("RU");
         var index = Array.IndexOf(args, "--selftest");
         var outPath = index >= 0 && index + 1 < args.Length && !args[index + 1].StartsWith("--")
             ? args[index + 1]

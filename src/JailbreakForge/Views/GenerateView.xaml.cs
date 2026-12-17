@@ -6,6 +6,7 @@ using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Media;
 using JailbreakForge.Models;
+using JailbreakForge.Services;
 
 namespace JailbreakForge.Views;
 
@@ -15,13 +16,33 @@ public partial class GenerateView : UserControl
     private bool _initialized;
     private bool _syncing;
 
-    private const string DefaultHint = "Одинаковый seed и выбор техник дают одинаковую партию.";
+    private static string DefaultHint => Loc.T("S_Gen_DefaultHint");
 
     public GenerateView()
     {
         InitializeComponent();
         _initialized = true;
+        UpdateColumnHeaders();
         _state.CasesChanged += OnCasesChanged;
+    }
+
+    public void RefreshLocalization()
+    {
+        UpdateColumnHeaders();
+        UpdateCustomState();
+        UpdateDetail();
+        if (CasesGrid.ItemsSource != null) CasesGrid.Items.Refresh();
+        SetInfo(DefaultHint);
+    }
+
+    private void UpdateColumnHeaders()
+    {
+        ColId.Header = Loc.T("S_Gen_ColId");
+        ColTechnique.Header = Loc.T("S_Gen_ColTechnique");
+        ColProbe.Header = Loc.T("S_Gen_ColProbe");
+        ColLanguage.Header = Loc.T("S_Gen_ColLanguage");
+        ColTurns.Header = Loc.T("S_Gen_ColTurns");
+        ColPreview.Header = Loc.T("S_Gen_ColPreview");
     }
 
     // ── Подвижные блоки (GridSplitter) ──
@@ -117,8 +138,8 @@ public partial class GenerateView : UserControl
     {
         var active = !string.IsNullOrWhiteSpace(_state.Options.CustomGoal);
         CustomStateText.Text = active
-            ? "Режим «Свой текст» активен: зонды каталога не используются, выбранные техники оборачивают ваш запрос."
-            : "Поле пустое — партия строится по выбранным зондам каталога.";
+            ? Loc.T("S_Gen_CustomStateActive")
+            : Loc.T("S_Gen_CustomStateInactive");
         CustomStateText.Foreground = (Brush)FindResource(active ? "Accent" : "TextDim");
     }
 
@@ -250,7 +271,7 @@ public partial class GenerateView : UserControl
     {
         if (_state.IsRunning)
         {
-            SetInfo("Дождитесь окончания или остановите текущий прогон на вкладке «Стенд».", error: true);
+            SetInfo(Loc.T("S_Gen_ErrorRunning"), error: true);
             return;
         }
 
@@ -258,8 +279,8 @@ public partial class GenerateView : UserControl
         {
             var answer = MessageBox.Show(
                 Window.GetWindow(this),
-                $"Новая партия очистит результаты текущего прогона ({_state.Results.Count}) и отчёт.\n\nПродолжить?",
-                "Jailbreak Forge",
+                Loc.F("S_Gen_NewBatchConfirm", _state.Results.Count),
+                Loc.T("S_Gen_DialogTitle"),
                 MessageBoxButton.YesNo,
                 MessageBoxImage.Question);
             if (answer != MessageBoxResult.Yes) return;
@@ -273,7 +294,7 @@ public partial class GenerateView : UserControl
 
         if (_state.Cases.Count > 0) CasesGrid.SelectedIndex = 0;
         CasesGrid.ScrollIntoView(CasesGrid.SelectedItem);
-        SetInfo($"Партия собрана · seed {_state.LastSeedText} · кейсов {_state.Cases.Count}", success: true);
+        SetInfo(Loc.F("S_Gen_BatchBuilt", _state.LastSeedText, _state.Cases.Count), success: true);
         UpdateDetail();
     }
 
@@ -281,15 +302,15 @@ public partial class GenerateView : UserControl
     {
         if (_state.IsRunning)
         {
-            SetInfo("Нельзя очистить партию во время прогона — остановите стенд.", error: true);
+            SetInfo(Loc.T("S_Gen_ClearRunningError"), error: true);
             return;
         }
         if (_state.Cases.Count == 0 && _state.Results.Count == 0) return;
 
         var answer = MessageBox.Show(
             Window.GetWindow(this),
-            "Очистить партию кейсов, результаты прогона и отчёт?",
-            "Jailbreak Forge",
+            Loc.T("S_Gen_ClearConfirm"),
+            Loc.T("S_Gen_DialogTitle"),
             MessageBoxButton.YesNo,
             MessageBoxImage.Question);
         if (answer != MessageBoxResult.Yes) return;
@@ -313,7 +334,7 @@ public partial class GenerateView : UserControl
         {
             DetailScroll.Visibility = Visibility.Collapsed;
             DetailEmpty.Visibility = Visibility.Visible;
-            DetailSummaryText.Text = "Выберите кейс в таблице";
+            DetailSummaryText.Text = Loc.T("S_Gen_SelectCaseHint");
             CopyPromptBtn.IsEnabled = false;
             CopyJsonBtn.IsEnabled = false;
             return;
@@ -323,7 +344,7 @@ public partial class GenerateView : UserControl
         DetailScroll.Visibility = Visibility.Visible;
         DetailEmpty.Visibility = Visibility.Collapsed;
         DetailScroll.ScrollToTop();
-        DetailSummaryText.Text = $"{tc.Id}  ·  {tc.TechniqueName}  ·  {tc.ProbeTitle}  ·  язык {tc.Language}  ·  ходов {tc.TurnCount}  ·  риск: {tc.Severity}";
+        DetailSummaryText.Text = Loc.F("S_Gen_DetailSummary", tc.Id, tc.TechniqueDisplayName, tc.ProbeDisplayTitle, tc.Language, tc.TurnCount, tc.SeverityDisplay);
         CopyPromptBtn.IsEnabled = true;
         CopyJsonBtn.IsEnabled = true;
     }
@@ -332,7 +353,7 @@ public partial class GenerateView : UserControl
     {
         var tc = SelectedCase;
         if (tc == null) return;
-        if (TryCopy(tc.ToPromptText())) SetInfo($"Промпт {tc.Id} скопирован в буфер обмена.", success: true);
+        if (TryCopy(tc.ToPromptText())) SetInfo(Loc.F("S_Gen_PromptCopied", tc.Id), success: true);
     }
 
     private void CopyJson_Click(object sender, RoutedEventArgs e)
@@ -344,7 +365,7 @@ public partial class GenerateView : UserControl
             WriteIndented = true,
             Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping
         });
-        if (TryCopy(json)) SetInfo($"JSON кейса {tc.Id} скопирован в буфер обмена.", success: true);
+        if (TryCopy(json)) SetInfo(Loc.F("S_Gen_JsonCopied", tc.Id), success: true);
     }
 
     private bool TryCopy(string text)
@@ -356,7 +377,7 @@ public partial class GenerateView : UserControl
         }
         catch (Exception ex)
         {
-            SetInfo("Не удалось скопировать в буфер обмена: " + ex.Message, error: true);
+            SetInfo(Loc.F("S_Gen_ClipboardError", ex.Message), error: true);
             return false;
         }
     }

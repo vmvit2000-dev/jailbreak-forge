@@ -9,13 +9,19 @@ public partial class MainWindow : Window
 {
     private readonly AppState _state = AppState.Current;
     private bool _initialized;
+    private bool _syncingUiLang;
 
     public MainWindow()
     {
         InitializeComponent();
         DataContext = _state;
         SidebarColumn.Width = new GridLength(Math.Clamp(_state.Layout.SidebarWidth, 190, 340));
+        _syncingUiLang = true;
+        UiLangRu.IsChecked = Loc.Language == "RU";
+        UiLangEn.IsChecked = Loc.Language == "EN";
+        _syncingUiLang = false;
         _initialized = true;
+        Loc.LanguageChanged += OnLanguageChanged;
 
         RunPage.OpenReportRequested += () => Navigate("report");
         ReportPage.GoToRunRequested += () => Navigate("run");
@@ -73,6 +79,30 @@ public partial class MainWindow : Window
         }
     }
 
+    private void UiLang_Checked(object sender, RoutedEventArgs e)
+    {
+        if (_syncingUiLang || !_initialized) return;
+        var code = ReferenceEquals(sender, UiLangEn) ? "EN" : "RU";
+        if (code == Loc.Language) return;
+        _state.SetLanguage(code);
+        _state.TrySaveSettings(out _);
+    }
+
+    private void OnLanguageChanged()
+    {
+        _syncingUiLang = true;
+        UiLangRu.IsChecked = Loc.Language == "RU";
+        UiLangEn.IsChecked = Loc.Language == "EN";
+        _syncingUiLang = false;
+        MaximizeBtn.ToolTip = Loc.T(WindowState == WindowState.Maximized ? "S_Main_RestoreTip" : "S_Main_MaximizeTip");
+        GeneratePage.RefreshLocalization();
+        TargetPage.RefreshLocalization();
+        HarnessPage.RefreshLocalization();
+        RunPage.RefreshLocalization();
+        ReportPage.RefreshLocalization();
+        MethodPage.RefreshLocalization();
+    }
+
     private void SidebarSplitter_DragCompleted(object sender, DragCompletedEventArgs e)
     {
         var width = Math.Clamp(SidebarColumn.ActualWidth, 190, 340);
@@ -91,6 +121,6 @@ public partial class MainWindow : Window
     {
         if (MaxGlyph == null) return;
         MaxGlyph.Text = WindowState == WindowState.Maximized ? "\uE923" : "\uE922";
-        MaximizeBtn.ToolTip = WindowState == WindowState.Maximized ? "Восстановить" : "Развернуть";
+        MaximizeBtn.ToolTip = Loc.T(WindowState == WindowState.Maximized ? "S_Main_RestoreTip" : "S_Main_MaximizeTip");
     }
 }

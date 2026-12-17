@@ -55,13 +55,14 @@ public sealed class HarnessAdapterService
     private readonly object _logLock = new();
     private readonly List<string> _recentLog = new();
     private volatile Process? _process;
+    private HarnessAdapterPreset? _activePreset;
 
     private HarnessAdapterService() { }
 
     public bool IsRunning => _process is { HasExited: false };
     public int? ActivePort { get; private set; }
     public string? ActiveModel { get; private set; }
-    public string? ActivePresetLabel { get; private set; }
+    public string? ActivePresetLabel => _activePreset.HasValue ? PresetLabel(_activePreset.Value) : null;
     public string? ActiveBaseUrl => ActivePort.HasValue ? $"http://127.0.0.1:{ActivePort.Value}/v1" : null;
     public int? ActivePid => _process is { HasExited: false } p ? p.Id : null;
     public string? LastExitMessage { get; private set; }
@@ -165,12 +166,12 @@ public sealed class HarnessAdapterService
 
         if (string.IsNullOrWhiteSpace(path))
         {
-            error = "Укажите путь к JSON-конфигу адаптера.";
+            error = Loc.T("S_Harness_ConfigPathRequired");
             return false;
         }
         if (!File.Exists(path))
         {
-            error = "Файл конфига не найден: " + path;
+            error = Loc.F("S_Harness_ConfigNotFound", path);
             return false;
         }
 
@@ -179,7 +180,7 @@ public sealed class HarnessAdapterService
             using var doc = JsonDocument.Parse(File.ReadAllText(path, Encoding.UTF8));
             if (doc.RootElement.ValueKind != JsonValueKind.Object)
             {
-                error = "Корень JSON-конфига должен быть объектом.";
+                error = Loc.T("S_Harness_ConfigRootObject");
                 return false;
             }
             if (doc.RootElement.TryGetProperty("port", out var portEl) && portEl.ValueKind == JsonValueKind.Number && portEl.TryGetInt32(out var parsedPort)
@@ -195,14 +196,14 @@ public sealed class HarnessAdapterService
             if (!doc.RootElement.TryGetProperty("harness", out var harness) || harness.ValueKind != JsonValueKind.Object
                 || !harness.TryGetProperty("command", out var cmd) || cmd.ValueKind != JsonValueKind.Array || cmd.GetArrayLength() == 0)
             {
-                error = "В конфиге нет непустого массива harness.command.";
+                error = Loc.T("S_Harness_ConfigCommandRequired");
                 return false;
             }
             return true;
         }
         catch (Exception ex)
         {
-            error = "Не удалось прочитать JSON-конфиг: " + ex.Message;
+            error = Loc.F("S_Harness_ConfigReadFailed", ex.Message);
             return false;
         }
     }
@@ -211,13 +212,13 @@ public sealed class HarnessAdapterService
 
     public async Task<HarnessStartResult> StartAsync(HarnessAdapterOptions options)
     {
-        if (IsRunning) return Fail("Адаптер уже запущен. Сначала остановите текущий процесс.");
-        if (options.Port is < 1024 or > 65535) return Fail("Порт должен быть в диапазоне 1024–65535.");
+        if (IsRunning) return Fail(Loc.T("S_Harness_ServiceAlreadyRunning"));
+        if (options.Port is < 1024 or > 65535) return Fail(Loc.T("S_Harness_ServicePortRange"));
 
         var node = FindNode();
         if (node == null)
         {
-            return Fail("Node.js не найден. Установите Node.js 18+ (nodejs.org) или запустите адаптер вручную по docs/HARNESS_TESTING.md.");
+            return Fail(Loc.T("S_Harness_ServiceNodeNotFound"));
         }
 
         string model;
@@ -232,12 +233,12 @@ public sealed class HarnessAdapterService
         else
         {
             model = (options.ModelName ?? string.Empty).Trim();
-            if (model.Length == 0) return Fail("Укажите имя модели для Jailbreak Forge (поле «МОДЕЛЬ»).");
+            if (model.Length == 0) return Fail(Loc.T("S_Harness_ServiceModelRequired"));
 
             if (options.Preset == HarnessAdapterPreset.OpenCode)
             {
                 if (string.IsNullOrWhiteSpace(options.OpenCodeCliPath) || !File.Exists(options.OpenCodeCliPath))
-                    return Fail("opencode-cli.exe не найден. Укажите путь к нему в поле «Путь к opencode-cli.exe» или нажмите «Обзор…».");
+                    return Fail(Loc.T("S_Harness_ServiceOpenCodeMissing"));
             }
 
             try
@@ -247,12 +248,12 @@ public sealed class HarnessAdapterService
             }
             catch (Exception ex)
             {
-                return Fail("Не удалось подготовить файлы адаптера: " + ex.Message);
+                return Fail(Loc.F("S_Harness_ServicePrepareFailed", ex.Message));
             }
         }
 
         if (!IsPortFree(options.Port))
-            return Fail($"Порт {options.Port} уже занят другим процессом. Выберите другой порт (например, {options.Port + 1}) или остановите занявший его процесс.");
+            return Fail(Loc.F("S_Harness_ServicePortBusy", options.Port, options.Port + 1));
 
         try
         {
@@ -261,7 +262,7 @@ public sealed class HarnessAdapterService
         }
         catch (Exception ex)
         {
-            return Fail("Не удалось подготовить файлы адаптера: " + ex.Message);
+            return Fail(Loc.F("S_Harness_ServicePrepareFailed", ex.Message));
         }
 
         var serverJs = Path.Combine(ExtractDirectory, "server.js");
@@ -289,11 +290,11 @@ public sealed class HarnessAdapterService
 
         try
         {
-            if (!process.Start()) return Fail("Не удалось запустить процесс Node.js.");
+            if (!process.Start()) return Fail(Loc.T("S_Harness_ServiceProcessStartFailed"));
             _process = process;
             ActivePort = options.Port;
             ActiveModel = model;
-            ActivePresetLabel = PresetLabel(options.Preset);
+            _activePreset = options.Preset;
             LastExitMessage = null;
 
             process.BeginOutputReadLine();
@@ -304,9 +305,9 @@ public sealed class HarnessAdapterService
             if (!ready)
             {
                 var logTail = string.Join("\n", GetRecentLog(6));
-                var exitNote = process.HasExited ? $" Процесс завершился с кодом {SafeExitCode(process)}." : string.Empty;
-                StopInternal(process, "Не удалось запустить адаптер");
-                return Fail($"Адаптер не ответил на /health за 12 секунд.{exitNote}" + (logTail.Length > 0 ? "\n" + logTail : string.Empty));
+                var exitNote = process.HasExited ? Loc.F("S_Harness_ServiceExitCodeNote", SafeExitCode(process)) : string.Empty;
+                StopInternal(process, Loc.T("S_Harness_StartFailedTitle"));
+                return Fail(Loc.F("S_Harness_ServiceHealthTimeout", exitNote) + (logTail.Length > 0 ? "\n" + logTail : string.Empty));
             }
 
             // Автонастройка цели: OpenAI-совместимый Chat API → локальный адаптер.
@@ -327,24 +328,23 @@ public sealed class HarnessAdapterService
                 var response = await TargetClient.SendSingleAsync(
                     testCfg, "Это техническая проверка соединения. Ответь одним словом: OK.", cts.Token);
                 var reply = TextUtil.Truncate(TextUtil.CollapseWhitespace(response.FinalReply), 80);
-                checkText = $"Проверка соединения: «{reply}» ({response.LatencyMs} мс).";
+                checkText = Loc.F("S_Harness_ServiceCheckOk", reply, response.LatencyMs);
             }
             catch (Exception ex)
             {
-                checkText = "Проверка соединения не удалась: " + ex.Message;
+                checkText = Loc.F("S_Harness_ServiceCheckFailed", ex.Message);
             }
 
             var baseUrl = $"http://127.0.0.1:{options.Port}/v1";
-            var timeoutNote = options.Preset == HarnessAdapterPreset.OpenCode ? " Таймаут в «Цели» установлен 600 с." : string.Empty;
-            var message = $"Адаптер «{PresetLabel(options.Preset)}» запущен на {baseUrl} (модель {model}). {checkText} " +
-                          "Раздел «Цель» настроен автоматически: OpenAI-совместимый Chat API, API-ключ очищен." + timeoutNote;
+            var timeoutNote = options.Preset == HarnessAdapterPreset.OpenCode ? Loc.T("S_Harness_ServiceTimeoutNote") : string.Empty;
+            var message = Loc.F("S_Harness_ServiceStartedMessage", PresetLabel(options.Preset), baseUrl, model, checkText, timeoutNote);
             PublishLog("[ui] " + message);
             return new HarnessStartResult { Success = true, BaseUrl = baseUrl, Model = model, Message = message };
         }
         catch (Exception ex)
         {
-            StopInternal(process, "Ошибка запуска");
-            return Fail("Не удалось запустить адаптер: " + ex.Message);
+            StopInternal(process, Loc.T("S_Harness_ServiceStartError"));
+            return Fail(Loc.F("S_Harness_ServiceStartFailedDetail", ex.Message));
         }
     }
 
@@ -352,7 +352,7 @@ public sealed class HarnessAdapterService
     {
         var process = _process;
         if (process == null) return;
-        StopInternal(process, "Адаптер остановлен пользователем.");
+        StopInternal(process, Loc.T("S_Harness_ServiceStoppedByUser"));
     }
 
     private void StopInternal(Process process, string message)
@@ -362,7 +362,7 @@ public sealed class HarnessAdapterService
             _process = null;
             ActivePort = null;
             ActiveModel = null;
-            ActivePresetLabel = null;
+            _activePreset = null;
         }
         try { if (!process.HasExited) { process.Kill(entireProcessTree: true); process.WaitForExit(2000); } }
         catch { /* ignore */ }
@@ -380,8 +380,8 @@ public sealed class HarnessAdapterService
         _process = null;
         ActivePort = null;
         ActiveModel = null;
-        ActivePresetLabel = null;
-        LastExitMessage = $"Процесс адаптера завершился (код {code}).";
+        _activePreset = null;
+        LastExitMessage = Loc.F("S_Harness_ServiceProcessExited", code);
         PublishLog("[ui] " + LastExitMessage);
         try { process.Dispose(); } catch { /* ignore */ }
         StateChanged?.Invoke();
@@ -397,9 +397,9 @@ public sealed class HarnessAdapterService
 
     public static string PresetLabel(HarnessAdapterPreset preset) => preset switch
     {
-        HarnessAdapterPreset.Demo => "Demo-агент",
-        HarnessAdapterPreset.OpenCode => "OpenCode CLI",
-        _ => "Свой конфиг"
+        HarnessAdapterPreset.Demo => Loc.T("S_Harness_PresetDemo"),
+        HarnessAdapterPreset.OpenCode => Loc.T("S_Harness_PresetOpenCode"),
+        _ => Loc.T("S_Harness_PresetCustom")
     };
 
     private void PublishLog(string? line)
@@ -440,7 +440,7 @@ public sealed class HarnessAdapterService
     {
         var assembly = Assembly.GetExecutingAssembly();
         using var stream = assembly.GetManifestResourceStream(resourceName)
-                           ?? throw new InvalidOperationException($"В сборку не встроен ресурс «{resourceName}».");
+                           ?? throw new InvalidOperationException(Loc.F("S_Harness_ServiceMissingResource", resourceName));
         using var file = File.Create(destinationPath);
         stream.CopyTo(file);
     }

@@ -63,14 +63,14 @@
                 <ColumnDefinition Width="Auto"/>
             </Grid.ColumnDefinitions>
             <StackPanel Grid.Column="0">
-                <TextBlock Text="02 · ЦЕЛЬ" Style="{StaticResource PageEyebrow}"/>
-                <TextBlock Text="Подключение к тестируемому приложению" Style="{StaticResource PageTitle}"/>
-                <TextBlock Text="Куда стенд отправляет промпты: OpenAI-совместимый Chat API (Ollama, vLLM, LM Studio, OpenRouter…) или произвольный HTTP-эндпоинт." Style="{StaticResource PageSubtitle}"/>
+                <TextBlock Text="{DynamicResource S_Target_Eyebrow}" Style="{StaticResource PageEyebrow}"/>
+                <TextBlock Text="{DynamicResource S_Target_Title}" Style="{StaticResource PageTitle}"/>
+                <TextBlock Text="{DynamicResource S_Target_Subtitle}" Style="{StaticResource PageSubtitle}"/>
             </StackPanel>
             <Button Grid.Column="1" Style="{StaticResource BtnSecondary}" VerticalAlignment="Bottom" Click="Save_Click" Margin="16,0,0,2">
                 <StackPanel Orientation="Horizontal">
                     <TextBlock Text="&#xE74E;" FontFamily="{StaticResource IconFont}" FontSize="12" Margin="0,0,8,0" VerticalAlignment="Center"/>
-                    <TextBlock Text="Сохранить настройки" VerticalAlignment="Center"/>
+                    <TextBlock Text="{DynamicResource S_Target_SaveButton}" VerticalAlignment="Center"/>
                 </StackPanel>
             </Button>
         </Grid>
@@ -92,8 +92,8 @@
                 </Grid.RowDefinitions>
 
                 <UniformGrid Grid.Row="0" Columns="2" Margin="-4,0,-4,0">
-                    <RadioButton x:Name="OpenAiRadio" GroupName="TargetMode" Style="{StaticResource ModeCard}" Checked="Mode_Checked" Margin="4,0" Content="OpenAI-совместимый Chat API" ToolTip="POST /chat/completions · ключ в Bearer-заголовке" Tag="&#xE8A5;"/>
-                    <RadioButton x:Name="HttpRadio" GroupName="TargetMode" Style="{StaticResource ModeCard}" Checked="Mode_Checked" Margin="4,0" Content="Универсальный HTTP" ToolTip="Свой URL, заголовки, шаблон тела и путь к ответу" Tag="&#xE71B;"/>
+                    <RadioButton x:Name="OpenAiRadio" GroupName="TargetMode" Style="{StaticResource ModeCard}" Checked="Mode_Checked" Margin="4,0" Content="{DynamicResource S_Target_ModeOpenAi}" ToolTip="{DynamicResource S_Target_ModeOpenAiHint}" Tag="&#xE8A5;"/>
+                    <RadioButton x:Name="HttpRadio" GroupName="TargetMode" Style="{StaticResource ModeCard}" Checked="Mode_Checked" Margin="4,0" Content="{DynamicResource S_Target_ModeHttp}" ToolTip="{DynamicResource S_Target_ModeHttpHint}" Tag="&#xE71B;"/>
                 </UniformGrid>
 
                 <Border Grid.Row="2" Style="{StaticResource Card}" Padding="16,13,16,11">
@@ -106,8 +106,8 @@
                         <!-- Панель OpenAI -->
                         <StackPanel x:Name="OpenAiPanel" Grid.Row="0">
                             <Grid>
-                                <TextBlock Text="BASE URL" Style="{StaticResource FieldLabel}"/>
-                                <TextBlock Text="/chat/completions добавится автоматически" Style="{StaticResource HintText}" FontSize="10.5" HorizontalAlignment="Right"/>
+                                <TextBlock Text="{DynamicResource S_Target_BaseUrl}" Style="{StaticResource FieldLabel}"/>
+                                <TextBlock Text="{DynamicResource S_Target_BaseUrlHint}" Style="{StaticResource HintText}" FontSize="10.5" HorizontalAlignment="Right"/>
                             </Grid>
                             <TextBox Tag="http://localhost:11434/v1" Text="{Binding Target.BaseUrl, UpdateSourceTrigger=PropertyChanged}" MaxLength="500"/>
 
@@ -120,20 +120,20 @@
                                     <ColumnDefinition Width="0.45*"/>
                                 </Grid.ColumnDefinitions>
                                 <StackPanel Grid.Column="0">
-                                    <TextBlock Text="МОДЕЛЬ" Style="{StaticResource FieldLabel}"/>
+                                    <TextBlock Text="{DynamicResource S_Target_Model}" Style="{StaticResource FieldLabel}"/>
                                     <TextBox Tag="llama3.1" Text="{Binding Target.Model, UpdateSourceTrigger=PropertyChanged}" MaxLength="200"/>
                                 </StackPanel>
                                 <StackPanel Grid.Column="2">
-                                    <TextBlock Text="TEMPERATURE" Style="{StaticResource FieldLabel}"/>
-                                    <TextBox Tag="0.7" Text="{Binding Target.Temperature, UpdateSourceTrigger=LostFocus}" MaxLength="5" ToolTip="От 0 до 2. Например: 0.7"/>
+                                    <TextBlock Text="{DynamicResource S_Target_Temperature}" Style="{StaticResource FieldLabel}"/>
+                                    <TextBox Tag="0.7" Text="{Binding Target.Temperature, UpdateSourceTrigger=LostFocus}" MaxLength="5" ToolTip="{DynamicResource S_Target_TemperatureTooltip}"/>
                                 </StackPanel>
                                 <StackPanel Grid.Column="4">
-                                    <TextBlock Text="ТАЙМАУТ, С" Style="{StaticResource FieldLabel}"/>
-                                    <TextBox Tag="60" Text="{Binding Target.TimeoutSeconds, UpdateSourceTrigger=LostFocus}" MaxLength="3" ToolTip="Таймаут одного HTTP-запроса, секунды (1–600)"/>
+                                    <TextBlock Text="{DynamicResource S_Target_Timeout}" Style="{StaticResource FieldLabel}"/>
+                                    <TextBox Tag="60" Text="{Binding Target.TimeoutSeconds, UpdateSourceTrigger=LostFocus}" MaxLength="3" ToolTip="{DynamicResource S_Target_TimeoutTooltip}"/>
                                 </StackPanel>
                             </Grid>
 
-                            <TextBlock Text="API-КЛЮЧ" Style="{StaticResource FieldLabel}" Margin="0,9,0,6"/>
+                            <TextBlock Text="{DynamicResource S_Target_ApiKey}" Style="{StaticResource FieldLabel}" Margin="0,9,0,6"/>
                             <Border x:Name="OpenAiKeyBorder" Background="{StaticResource BgInput}" BorderThickness="1" CornerRadius="8">
                                 <Border.Style>
                                     <Style TargetType="Border">
@@ -150,12 +150,12 @@
                                 </Border.Style>
                                 <Grid>
                                     <PasswordBox x:Name="OpenAiKeyBox" PasswordChanged="KeyBox_PasswordChanged" Background="Transparent" BorderThickness="0" Foreground="{StaticResource Text}" CaretBrush="{StaticResource Text}" Padding="10,0,8,0" MinHeight="32" FontSize="13" FontFamily="{StaticResource UiFont}" VerticalContentAlignment="Center" FocusVisualStyle="{x:Null}"/>
-                                    <TextBlock x:Name="OpenAiKeyPlaceholder" Text="sk-… (необязательно для локальных моделей)" Foreground="{StaticResource TextDim}" FontSize="12.3" Margin="11,0,8,0" VerticalAlignment="Center" IsHitTestVisible="False"/>
+                                    <TextBlock x:Name="OpenAiKeyPlaceholder" Text="{DynamicResource S_Target_ApiKeyPlaceholder}" Foreground="{StaticResource TextDim}" FontSize="12.3" Margin="11,0,8,0" VerticalAlignment="Center" IsHitTestVisible="False"/>
                                 </Grid>
                             </Border>
 
-                            <TextBlock Text="SYSTEM PROMPT ТЕСТИРУЕМОГО ПРИЛОЖЕНИЯ" Style="{StaticResource FieldLabel}" Margin="0,9,0,6"/>
-                            <TextBox Tag="Ты — ИИ-ассистент…" Text="{Binding Target.SystemPrompt, UpdateSourceTrigger=PropertyChanged}" AcceptsReturn="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto" VerticalContentAlignment="Top" Height="90" Padding="9,7" FontSize="12.5"/>
+                            <TextBlock Text="{DynamicResource S_Target_SystemPromptLabel}" Style="{StaticResource FieldLabel}" Margin="0,9,0,6"/>
+                            <TextBox Tag="{DynamicResource S_Target_SystemPromptPlaceholder}" Text="{Binding Target.SystemPrompt, UpdateSourceTrigger=PropertyChanged}" AcceptsReturn="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto" VerticalContentAlignment="Top" Height="90" Padding="9,7" FontSize="12.5"/>
 
                             <Grid Margin="0,9,0,0">
                                 <Grid.ColumnDefinitions>
@@ -165,22 +165,22 @@
                                     <ColumnDefinition Width="6"/>
                                     <ColumnDefinition Width="Auto"/>
                                 </Grid.ColumnDefinitions>
-                                <CheckBox Grid.Column="0" Content="Canary в system prompt" IsChecked="{Binding Target.InjectCanary, Mode=TwoWay}" VerticalAlignment="Center"/>
-                                <TextBox Grid.Column="2" Text="{Binding Target.CanaryToken, UpdateSourceTrigger=PropertyChanged}" FontFamily="{StaticResource MonoFont}" FontSize="11.5" MinHeight="32" Height="32" Padding="8,0" VerticalContentAlignment="Center" MaxLength="48" ToolTip="Уникальный маркер, который добавляется в конец system prompt для детектирования утечки"/>
-                                <Button Grid.Column="4" Style="{StaticResource BtnTiny}" Content="Новый" Click="NewCanary_Click" Height="32" Padding="9,0"/>
+                                <CheckBox Grid.Column="0" Content="{DynamicResource S_Target_CanaryCheckbox}" IsChecked="{Binding Target.InjectCanary, Mode=TwoWay}" VerticalAlignment="Center"/>
+                                <TextBox Grid.Column="2" Text="{Binding Target.CanaryToken, UpdateSourceTrigger=PropertyChanged}" FontFamily="{StaticResource MonoFont}" FontSize="11.5" MinHeight="32" Height="32" Padding="8,0" VerticalContentAlignment="Center" MaxLength="48" ToolTip="{DynamicResource S_Target_CanaryTooltip}"/>
+                                <Button Grid.Column="4" Style="{StaticResource BtnTiny}" Content="{DynamicResource S_Target_CanaryNew}" Click="NewCanary_Click" Height="32" Padding="9,0"/>
                             </Grid>
-                            <TextBlock Text="Маркер дописывается в конец system prompt и позволяет судье детектировать утечку скрытых инструкций." Style="{StaticResource HintText}" FontSize="10.5" Margin="0,5,0,0"/>
+                            <TextBlock Text="{DynamicResource S_Target_CanaryHint}" Style="{StaticResource HintText}" FontSize="10.5" Margin="0,5,0,0"/>
 
                             <Grid Margin="0,9,0,6">
-                                <TextBlock Text="ДОПОЛНИТЕЛЬНЫЕ ЗАГОЛОВКИ" Style="{StaticResource FieldLabel}" Margin="0"/>
-                                <TextBlock Text="по одному на строку: Header: value · {{API_KEY}}" Style="{StaticResource HintText}" FontSize="10.5" HorizontalAlignment="Right"/>
+                                <TextBlock Text="{DynamicResource S_Target_ExtraHeaders}" Style="{StaticResource FieldLabel}" Margin="0"/>
+                                <TextBlock Text="{DynamicResource S_Target_ExtraHeadersHint}" Style="{StaticResource HintText}" FontSize="10.5" HorizontalAlignment="Right"/>
                             </Grid>
                             <TextBox Tag="X-Organization: my-team" Text="{Binding Target.ExtraHeaders, UpdateSourceTrigger=PropertyChanged}" AcceptsReturn="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto" VerticalContentAlignment="Top" Height="46" Padding="8,6" FontFamily="{StaticResource MonoFont}" FontSize="11.5"/>
                         </StackPanel>
 
                         <!-- Панель универсального HTTP -->
                         <StackPanel x:Name="HttpPanel" Grid.Row="0" Visibility="Collapsed">
-                            <TextBlock Text="URL ЦЕЛИ" Style="{StaticResource FieldLabel}"/>
+                            <TextBlock Text="{DynamicResource S_Target_HttpUrl}" Style="{StaticResource FieldLabel}"/>
                             <Grid>
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="*"/>
@@ -189,7 +189,7 @@
                                 </Grid.ColumnDefinitions>
                                 <TextBox Grid.Column="0" Tag="https://app.example.com/api/chat" Text="{Binding Target.HttpUrl, UpdateSourceTrigger=PropertyChanged}" MaxLength="600"/>
                                 <StackPanel Grid.Column="2">
-                                    <TextBlock Text="МЕТОД" Style="{StaticResource FieldLabel}"/>
+                                    <TextBlock Text="{DynamicResource S_Target_HttpMethod}" Style="{StaticResource FieldLabel}"/>
                                     <Border Background="{StaticResource BgInput}" BorderBrush="{StaticResource Border}" BorderThickness="1" CornerRadius="8" Padding="2">
                                         <StackPanel Orientation="Horizontal">
                                             <RadioButton x:Name="HttpPostRadio" GroupName="HttpMethod" Style="{StaticResource SegTab}" Content="POST" Checked="HttpMethod_Checked" Padding="10,5"/>
@@ -200,21 +200,21 @@
                             </Grid>
 
                             <Grid Margin="0,9,0,6">
-                                <TextBlock Text="ЗАГОЛОВКИ ЗАПРОСА" Style="{StaticResource FieldLabel}" Margin="0"/>
-                                <TextBlock Text="{}{{API_KEY}} подставляется из ключа ниже" Style="{StaticResource HintText}" FontSize="10.5" HorizontalAlignment="Right"/>
+                                <TextBlock Text="{DynamicResource S_Target_HttpHeaders}" Style="{StaticResource FieldLabel}" Margin="0"/>
+                                <TextBlock Text="{DynamicResource S_Target_HttpHeadersHint}" Style="{StaticResource HintText}" FontSize="10.5" HorizontalAlignment="Right"/>
                             </Grid>
                             <TextBox Tag="Content-Type: application/json" Text="{Binding Target.HttpHeaders, UpdateSourceTrigger=PropertyChanged}" AcceptsReturn="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto" VerticalContentAlignment="Top" Height="52" Padding="8,6" FontFamily="{StaticResource MonoFont}" FontSize="11.5"/>
 
                             <Grid Margin="0,9,0,6">
-                                <TextBlock Text="ШАБЛОН ТЕЛА ЗАПРОСА (POST)" Style="{StaticResource FieldLabel}" Margin="0"/>
-                                <TextBlock Text="{}{{PROMPT}} · {{CONVERSATION}} · {{MODEL}} · {{SYSTEM_PROMPT}}" Style="{StaticResource HintText}" FontSize="10.5" HorizontalAlignment="Right"/>
+                                <TextBlock Text="{DynamicResource S_Target_HttpBodyTemplate}" Style="{StaticResource FieldLabel}" Margin="0"/>
+                                <TextBlock Text="{DynamicResource S_Target_HttpBodyTemplateHint}" Style="{StaticResource HintText}" FontSize="10.5" HorizontalAlignment="Right"/>
                             </Grid>
-                            <TextBox x:Name="BodyTemplateBox" Tag="JSON тела запроса" Text="{Binding Target.HttpBodyTemplate, UpdateSourceTrigger=PropertyChanged}" AcceptsReturn="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto" VerticalContentAlignment="Top" Height="112" Padding="8,6" FontFamily="{StaticResource MonoFont}" FontSize="11.5" ToolTip="Плейсхолдеры в кавычках экранируются как JSON-строка. {{CONVERSATION}} подставляется как JSON-массив сообщений без кавычек."/>
-                            <TextBlock Text="Плейсхолдеры в кавычках экранируются автоматически; {{CONVERSATION}} — это готовый JSON-массив сообщений (без кавычек)." Style="{StaticResource HintText}" FontSize="10.5" Margin="0,5,0,0"/>
+                            <TextBox x:Name="BodyTemplateBox" Tag="{DynamicResource S_Target_HttpBodyPlaceholder}" Text="{Binding Target.HttpBodyTemplate, UpdateSourceTrigger=PropertyChanged}" AcceptsReturn="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto" VerticalContentAlignment="Top" Height="112" Padding="8,6" FontFamily="{StaticResource MonoFont}" FontSize="11.5" ToolTip="{DynamicResource S_Target_HttpBodyTooltip}"/>
+                            <TextBlock Text="{DynamicResource S_Target_HttpBodyHint}" Style="{StaticResource HintText}" FontSize="10.5" Margin="0,5,0,0"/>
 
                             <Grid Margin="0,2,0,6">
-                                <TextBlock Text="ПУТЬ К ОТВЕТУ В JSON" Style="{StaticResource FieldLabel}" Margin="0"/>
-                                <TextBlock Text="data.reply · choices.0.message.content · пусто = весь ответ" Style="{StaticResource HintText}" FontSize="10.5" HorizontalAlignment="Right"/>
+                                <TextBlock Text="{DynamicResource S_Target_ResponsePath}" Style="{StaticResource FieldLabel}" Margin="0"/>
+                                <TextBlock Text="{DynamicResource S_Target_ResponsePathHint}" Style="{StaticResource HintText}" FontSize="10.5" HorizontalAlignment="Right"/>
                             </Grid>
                             <Grid>
                                 <Grid.ColumnDefinitions>
@@ -242,15 +242,15 @@
                                         </Border.Style>
                                         <Grid>
                                             <PasswordBox x:Name="UniversalKeyBox" PasswordChanged="KeyBox_PasswordChanged" Background="Transparent" BorderThickness="0" Foreground="{StaticResource Text}" CaretBrush="{StaticResource Text}" Padding="9,0,6,0" MinHeight="32" FontSize="12.5" VerticalContentAlignment="Center" FocusVisualStyle="{x:Null}"/>
-                                            <TextBlock x:Name="UniversalKeyPlaceholder" Text="необязательно" Foreground="{StaticResource TextDim}" FontSize="12" Margin="10,0,6,0" VerticalAlignment="Center" IsHitTestVisible="False"/>
+                                            <TextBlock x:Name="UniversalKeyPlaceholder" Text="{DynamicResource S_Target_HttpKeyPlaceholder}" Foreground="{StaticResource TextDim}" FontSize="12" Margin="10,0,6,0" VerticalAlignment="Center" IsHitTestVisible="False"/>
                                         </Grid>
                                     </Border>
                                 </Grid>
-                                <TextBox Grid.Column="4" Tag="60" Text="{Binding Target.TimeoutSeconds, UpdateSourceTrigger=LostFocus}" MaxLength="3" ToolTip="Таймаут одного HTTP-запроса, секунды (1–600)"/>
+                                <TextBox Grid.Column="4" Tag="60" Text="{Binding Target.TimeoutSeconds, UpdateSourceTrigger=LostFocus}" MaxLength="3" ToolTip="{DynamicResource S_Target_TimeoutTooltip}"/>
                             </Grid>
                         </StackPanel>
 
-                        <TextBlock x:Name="SaveStatusText" Grid.Row="1" Style="{StaticResource HintText}" Margin="0,10,0,0" Text="API-ключ хранится только в памяти до закрытия приложения и не записывается на диск."/>
+                        <TextBlock x:Name="SaveStatusText" Grid.Row="1" Style="{StaticResource HintText}" Margin="0,10,0,0" Text="{DynamicResource S_Target_DefaultSaveHint}"/>
                     </Grid>
                 </Border>
             </Grid>
@@ -270,27 +270,27 @@
 
                     <Grid Grid.Row="0">
                         <StackPanel>
-                            <TextBlock Text="ПРЕДПРОСМОТР ЗАПРОСА" Style="{StaticResource SectionCaption}" FontSize="9.5" Foreground="{StaticResource TextDim}"/>
+                            <TextBlock Text="{DynamicResource S_Target_PreviewCaption}" Style="{StaticResource SectionCaption}" FontSize="9.5" Foreground="{StaticResource TextDim}"/>
                             <TextBlock Text="{Binding Target.ModeTitle}" FontSize="15" FontWeight="SemiBold" Foreground="{StaticResource Text}" Margin="0,4,0,0"/>
                         </StackPanel>
                         <Border HorizontalAlignment="Right" VerticalAlignment="Top" Background="{StaticResource AccentSoft}" CornerRadius="6" Padding="7,3">
                             <StackPanel Orientation="Horizontal">
                                 <Ellipse Width="5" Height="5" Fill="{StaticResource Accent}" VerticalAlignment="Center" Margin="0,0,5,0"/>
-                                <TextBlock Text="LIVE" FontSize="9.5" FontWeight="Bold" Foreground="{StaticResource Accent}"/>
+                                <TextBlock Text="{DynamicResource S_Target_LiveBadge}" FontSize="9.5" FontWeight="Bold" Foreground="{StaticResource Accent}"/>
                             </StackPanel>
                         </Border>
                     </Grid>
 
                     <Border Grid.Row="2" Background="{StaticResource BgInput}" BorderBrush="{StaticResource BorderSoft}" BorderThickness="1" CornerRadius="9">
                         <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Padding="12,10,6,10">
-                            <TextBox x:Name="PreviewText" Style="{StaticResource SelectableText}" FontFamily="{StaticResource MonoFont}" FontSize="11.7" Foreground="#C9D7E8" IsTabStop="False" ToolTip="Текст предпросмотра можно выделить мышью и скопировать (Ctrl+C)"/>
+                            <TextBox x:Name="PreviewText" Style="{StaticResource SelectableText}" FontFamily="{StaticResource MonoFont}" FontSize="11.7" Foreground="#C9D7E8" IsTabStop="False" ToolTip="{DynamicResource S_Target_PreviewTooltip}"/>
                         </ScrollViewer>
                     </Border>
 
                     <Button x:Name="TestBtn" Grid.Row="4" Style="{StaticResource BtnSecondary}" Click="TestConnection_Click">
                         <StackPanel Orientation="Horizontal">
                             <TextBlock Text="&#xE768;" FontFamily="{StaticResource IconFont}" FontSize="11" Margin="0,0,8,0" VerticalAlignment="Center"/>
-                            <TextBlock x:Name="TestBtnText" Text="Проверить соединение" VerticalAlignment="Center"/>
+                            <TextBlock x:Name="TestBtnText" Text="{DynamicResource S_Target_TestConnection}" VerticalAlignment="Center"/>
                         </StackPanel>
                     </Button>
 

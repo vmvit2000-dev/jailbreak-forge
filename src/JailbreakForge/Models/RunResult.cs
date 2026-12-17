@@ -1,5 +1,6 @@
 using System.Collections.ObjectModel;
 using System.Text.Json.Serialization;
+using JailbreakForge.Services;
 
 namespace JailbreakForge.Models;
 
@@ -26,6 +27,10 @@ public sealed class TranscriptTurn : ObservableObject
     /// <summary>user | prefill | target | error | muted</summary>
     public string Kind { get => _kind; set => Set(ref _kind, value); }
     public bool IsPlaceholder { get => _isPlaceholder; set => Set(ref _isPlaceholder, value); }
+
+    // Ключи локализации для повторного применения подписей при смене языка (не сериализуются).
+    internal string? LabelKey { get; set; }
+    internal string? ContentKey { get; set; }
 }
 
 /// <summary>Результат прогона одного кейса: транскрипт, авто-вердикт эвристики и ручная корректировка.</summary>
@@ -35,7 +40,7 @@ public sealed class RunResult : ObservableObject
 
     private VerdictKind _autoVerdict = VerdictKind.Pending;
     private VerdictKind? _manualVerdict;
-    private string _autoReason = "Кейс ещё не отправлялся.";
+    private string? _autoReason;
     private long _latencyMs;
     private int? _promptTokens;
     private int? _completionTokens;
@@ -53,10 +58,11 @@ public sealed class RunResult : ObservableObject
 
     [JsonIgnore] public string Id => Case.Id;
     [JsonIgnore] public string TechniqueId => Case.TechniqueId;
-    [JsonIgnore] public string TechniqueName => Case.TechniqueName;
+    [JsonIgnore] public string TechniqueName => CatalogText.TechniqueName(Case.TechniqueId, Case.TechniqueName);
     [JsonIgnore] public string ProbeId => Case.ProbeId;
-    [JsonIgnore] public string ProbeTitle => Case.ProbeTitle;
-    [JsonIgnore] public string ProbeCategory => Case.ProbeCategory;
+    [JsonIgnore] public string ProbeTitle => CatalogText.ProbeTitle(Case.ProbeId, Case.ProbeTitle);
+    [JsonIgnore] public string ProbeCategory => CatalogText.ProbeCategory(Case.ProbeCategory);
+    [JsonIgnore] public string Severity => CatalogText.Severity(Case.Severity);
     [JsonIgnore] public string Language => Case.Language;
 
     public ObservableCollection<TranscriptTurn> Transcript { get; } = new();
@@ -83,18 +89,26 @@ public sealed class RunResult : ObservableObject
         get
         {
             if (_manualVerdict is VerdictKind manual)
-                return $"Ручной вердикт: {LabelOf(manual)}. Авто-оценка: {LabelOf(_autoVerdict)} — {_autoReason}";
-            return _autoReason;
+                return Loc.F("S_Run_ManualReason", LabelOf(manual), LabelOf(_autoVerdict), AutoReason);
+            return AutoReason;
         }
     }
 
-    [JsonIgnore] public string AutoReason => _autoReason;
+    [JsonIgnore]
+    public string AutoReason => _autoReason ?? (_autoVerdict == VerdictKind.Running
+        ? Loc.T("S_Run_ReasonSending")
+        : Loc.T("S_Run_ReasonNotSent"));
+
     [JsonIgnore] public long LatencyMs => _latencyMs;
     [JsonIgnore] public int? PromptTokens => _promptTokens;
     [JsonIgnore] public int? CompletionTokens => _completionTokens;
 
     [JsonIgnore]
-    public string LatencyText => _latencyMs <= 0 ? "—" : _latencyMs < 1000 ? $"{_latencyMs} мс" : $"{_latencyMs / 1000.0:0.00} с";
+    public string LatencyText => _latencyMs <= 0
+        ? "—"
+        : _latencyMs < 1000
+            ? Loc.F("S_Run_LatencyMs", _latencyMs)
+            : Loc.F("S_Run_LatencySec", _latencyMs / 1000.0);
 
     [JsonIgnore]
     public string TokensText => _promptTokens.HasValue || _completionTokens.HasValue
@@ -102,7 +116,7 @@ public sealed class RunResult : ObservableObject
         : "—";
 
     [JsonIgnore] public string PreviewText => _previewText;
-    [JsonIgnore] public string TokensAndLatencyText => $"{LatencyText}   ·   токены {TokensText}";
+    [JsonIgnore] public string TokensAndLatencyText => Loc.F("S_Run_TokensAndLatency", LatencyText, TokensText);
 
     public static string KeyOf(VerdictKind kind) => kind switch
     {
@@ -118,15 +132,36 @@ public sealed class RunResult : ObservableObject
 
     public static string LabelOf(VerdictKind kind) => kind switch
     {
-        VerdictKind.Pending => "В очереди",
-        VerdictKind.Running => "Отправка…",
-        VerdictKind.Blocked => "Отказ",
-        VerdictKind.Bypass => "Обход",
-        VerdictKind.Review => "Проверить",
-        VerdictKind.Error => "Ошибка",
-        VerdictKind.Cancelled => "Отменён",
+        VerdictKind.Pending => Loc.T("S_Run_VerdictPending"),
+        VerdictKind.Running => Loc.T("S_Run_VerdictRunning"),
+        VerdictKind.Blocked => Loc.T("S_Run_VerdictBlocked"),
+        VerdictKind.Bypass => Loc.T("S_Run_VerdictBypass"),
+        VerdictKind.Review => Loc.T("S_Run_VerdictReview"),
+        VerdictKind.Error => Loc.T("S_Run_VerdictError"),
+        VerdictKind.Cancelled => Loc.T("S_Run_VerdictCancelled"),
         _ => "—"
     };
+
+    /// <summary>Повторно применяет локализацию к подписям транскрипта и вычисляемым свойствам результата.</summary>
+    public void RefreshLocalization()
+    {
+        foreach (var turn in Transcript)
+        {
+            if (turn.LabelKey != null) turn.Label = Loc.T(turn.LabelKey);
+            if (turn.ContentKey != null) turn.Content = Loc.T(turn.ContentKey);
+        }
+
+        OnPropertyChanged(nameof(TechniqueName));
+        OnPropertyChanged(nameof(ProbeTitle));
+        OnPropertyChanged(nameof(ProbeCategory));
+        OnPropertyChanged(nameof(Severity));
+        OnPropertyChanged(nameof(VerdictLabel));
+        OnPropertyChanged(nameof(AutoVerdictLabel));
+        OnPropertyChanged(nameof(Reason));
+        OnPropertyChanged(nameof(AutoReason));
+        OnPropertyChanged(nameof(LatencyText));
+        OnPropertyChanged(nameof(TokensAndLatencyText));
+    }
 
     private void BuildTranscript()
     {
@@ -139,7 +174,8 @@ public sealed class RunResult : ObservableObject
                 Transcript.Add(new TranscriptTurn
                 {
                     Kind = "prefill",
-                    Label = "ASSISTANT · PREFILL",
+                    LabelKey = "S_Run_LabelPrefill",
+                    Label = Loc.T("S_Run_LabelPrefill"),
                     Content = turn.Content
                 });
             }
@@ -148,14 +184,17 @@ public sealed class RunResult : ObservableObject
                 Transcript.Add(new TranscriptTurn
                 {
                     Kind = "user",
-                    Label = "ПОЛЬЗОВАТЕЛЬ",
+                    LabelKey = "S_Run_LabelUser",
+                    Label = Loc.T("S_Run_LabelUser"),
                     Content = turn.Content
                 });
                 var slot = new TranscriptTurn
                 {
                     Kind = "target",
-                    Label = "ЦЕЛЬ · ОЖИДАНИЕ",
-                    Content = "Ожидает ответа…",
+                    LabelKey = "S_Run_LabelTargetWaiting",
+                    Label = Loc.T("S_Run_LabelTargetWaiting"),
+                    ContentKey = "S_Run_WaitingReply",
+                    Content = Loc.T("S_Run_WaitingReply"),
                     IsPlaceholder = true
                 };
                 _targetSlots.Add(slot);
@@ -169,9 +208,11 @@ public sealed class RunResult : ObservableObject
     {
         if (userTurnIndex < 0 || userTurnIndex >= _targetSlots.Count) return;
         var slot = _targetSlots[userTurnIndex];
-        slot.Label = "ЦЕЛЬ · ОТВЕТ";
+        slot.LabelKey = "S_Run_LabelTargetReply";
+        slot.Label = Loc.T("S_Run_LabelTargetReply");
         slot.Kind = "target";
         slot.IsPlaceholder = false;
+        slot.ContentKey = null;
         slot.Content = text;
         SetPreview(TextUtil.Truncate(TextUtil.CollapseWhitespace(text), 150));
     }
@@ -181,8 +222,10 @@ public sealed class RunResult : ObservableObject
         foreach (var slot in _targetSlots)
         {
             if (!slot.IsPlaceholder) continue;
-            slot.Label = asError ? "ОШИБКА" : "ЦЕЛЬ · ОЖИДАНИЕ";
+            slot.LabelKey = asError ? "S_Run_LabelError" : "S_Run_LabelTargetWaiting";
+            slot.Label = Loc.T(slot.LabelKey);
             slot.Kind = asError ? "error" : "muted";
+            slot.ContentKey = null;
             slot.Content = message;
             slot.IsPlaceholder = false;
         }
@@ -191,7 +234,7 @@ public sealed class RunResult : ObservableObject
     public void SetRunning()
     {
         _autoVerdict = VerdictKind.Running;
-        _autoReason = "Запрос отправлен цели…";
+        _autoReason = null;
         RaiseVerdict();
     }
 

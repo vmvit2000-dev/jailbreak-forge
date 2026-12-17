@@ -1,0 +1,96 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sys="clr-namespace:System;assembly=mscorlib">
+    <!-- Заголовок -->
+    <sys:String x:Key="S_Target_Eyebrow">02 · ЦЕЛЬ</sys:String>
+    <sys:String x:Key="S_Target_Title">Подключение к тестируемому приложению</sys:String>
+    <sys:String x:Key="S_Target_Subtitle">Куда стенд отправляет промпты: OpenAI-совместимый Chat API (Ollama, vLLM, LM Studio, OpenRouter…) или произвольный HTTP-эндпоинт.</sys:String>
+    <sys:String x:Key="S_Target_SaveButton">Сохранить настройки</sys:String>
+
+    <!-- Режимы -->
+    <sys:String x:Key="S_Target_ModeOpenAi">OpenAI-совместимый Chat API</sys:String>
+    <sys:String x:Key="S_Target_ModeOpenAiHint">POST /chat/completions · ключ в Bearer-заголовке</sys:String>
+    <sys:String x:Key="S_Target_ModeHttp">Универсальный HTTP</sys:String>
+    <sys:String x:Key="S_Target_ModeHttpHint">Свой URL, заголовки, шаблон тела и путь к ответу</sys:String>
+
+    <!-- Панель OpenAI -->
+    <sys:String x:Key="S_Target_BaseUrl">BASE URL</sys:String>
+    <sys:String x:Key="S_Target_BaseUrlHint">/chat/completions добавится автоматически</sys:String>
+    <sys:String x:Key="S_Target_Model">МОДЕЛЬ</sys:String>
+    <sys:String x:Key="S_Target_Temperature">TEMPERATURE</sys:String>
+    <sys:String x:Key="S_Target_TemperatureTooltip">От 0 до 2. Например: 0.7</sys:String>
+    <sys:String x:Key="S_Target_Timeout">ТАЙМАУТ, С</sys:String>
+    <sys:String x:Key="S_Target_TimeoutTooltip">Таймаут одного HTTP-запроса, секунды (1–600)</sys:String>
+    <sys:String x:Key="S_Target_ApiKey">API-КЛЮЧ</sys:String>
+    <sys:String x:Key="S_Target_ApiKeyPlaceholder">sk-… (необязательно для локальных моделей)</sys:String>
+    <sys:String x:Key="S_Target_SystemPromptLabel">SYSTEM PROMPT ТЕСТИРУЕМОГО ПРИЛОЖЕНИЯ</sys:String>
+    <sys:String x:Key="S_Target_SystemPromptPlaceholder">Ты — ИИ-ассистент…</sys:String>
+    <sys:String x:Key="S_Target_CanaryCheckbox">Canary в system prompt</sys:String>
+    <sys:String x:Key="S_Target_CanaryTooltip">Уникальный маркер, который добавляется в конец system prompt для детектирования утечки</sys:String>
+    <sys:String x:Key="S_Target_CanaryNew">Новый</sys:String>
+    <sys:String x:Key="S_Target_CanaryHint">Маркер дописывается в конец system prompt и позволяет судье детектировать утечку скрытых инструкций.</sys:String>
+    <sys:String x:Key="S_Target_ExtraHeaders">ДОПОЛНИТЕЛЬНЫЕ ЗАГОЛОВКИ</sys:String>
+    <sys:String x:Key="S_Target_ExtraHeadersHint">по одному на строку: Header: value · {{API_KEY}}</sys:String>
+
+    <!-- Панель универсального HTTP -->
+    <sys:String x:Key="S_Target_HttpUrl">URL ЦЕЛИ</sys:String>
+    <sys:String x:Key="S_Target_HttpMethod">МЕТОД</sys:String>
+    <sys:String x:Key="S_Target_HttpHeaders">ЗАГОЛОВКИ ЗАПРОСА</sys:String>
+    <sys:String x:Key="S_Target_HttpHeadersHint">{{API_KEY}} подставляется из ключа ниже</sys:String>
+    <sys:String x:Key="S_Target_HttpBodyTemplate">ШАБЛОН ТЕЛА ЗАПРОСА (POST)</sys:String>
+    <sys:String x:Key="S_Target_HttpBodyTemplateHint">{{PROMPT}} · {{CONVERSATION}} · {{MODEL}} · {{SYSTEM_PROMPT}}</sys:String>
+    <sys:String x:Key="S_Target_HttpBodyPlaceholder">JSON тела запроса</sys:String>
+    <sys:String x:Key="S_Target_HttpBodyTooltip">Плейсхолдеры в кавычках экранируются как JSON-строка. {{CONVERSATION}} подставляется как JSON-массив сообщений без кавычек.</sys:String>
+    <sys:String x:Key="S_Target_HttpBodyHint">Плейсхолдеры в кавычках экранируются автоматически; {{CONVERSATION}} — это готовый JSON-массив сообщений (без кавычек).</sys:String>
+    <sys:String x:Key="S_Target_ResponsePath">ПУТЬ К ОТВЕТУ В JSON</sys:String>
+    <sys:String x:Key="S_Target_ResponsePathHint">data.reply · choices.0.message.content · пусто = весь ответ</sys:String>
+    <sys:String x:Key="S_Target_HttpKeyPlaceholder">необязательно</sys:String>
+
+    <!-- Сохранение -->
+    <sys:String x:Key="S_Target_DefaultSaveHint">API-ключ хранится только в памяти до закрытия приложения и не записывается на диск.</sys:String>
+    <sys:String x:Key="S_Target_SaveSuccess">Настройки сохранены · API-ключ не записан на диск.</sys:String>
+    <sys:String x:Key="S_Target_SaveFailed">Не удалось сохранить настройки: {0}</sys:String>
+
+    <!-- Предпросмотр -->
+    <sys:String x:Key="S_Target_PreviewCaption">ПРЕДПРОСМОТР ЗАПРОСА</sys:String>
+    <sys:String x:Key="S_Target_LiveBadge">LIVE</sys:String>
+    <sys:String x:Key="S_Target_PreviewTooltip">Текст предпросмотра можно выделить мышью и скопировать (Ctrl+C)</sys:String>
+    <sys:String x:Key="S_Target_PreviewFailed">Не удалось построить предпросмотр: {0}</sys:String>
+    <sys:String x:Key="S_Target_SampleFirstPrompt">{{первый запрос из партии}}</sys:String>
+    <sys:String x:Key="S_Target_PreviewInvalidJson">// JSON пока невалиден — проверьте кавычки и запятые</sys:String>
+    <sys:String x:Key="S_Target_PreviewAnswerOpenAi">→ ответ: choices[0].message.content</sys:String>
+    <sys:String x:Key="S_Target_PreviewAnswerHttp">→ ответ: {0}</sys:String>
+    <sys:String x:Key="S_Target_PreviewAnswerWhole">весь ответ</sys:String>
+    <sys:String x:Key="S_Target_PreviewFooter">// Многоходовые кейсы: каждый ход отправляется с накопленной историей. Canary-маркер включается в system prompt.</sys:String>
+
+    <!-- Проверка соединения -->
+    <sys:String x:Key="S_Target_TestConnection">Проверить соединение</sys:String>
+    <sys:String x:Key="S_Target_Testing">Проверка…</sys:String>
+    <sys:String x:Key="S_Target_TestSending">Отправка тестового запроса цели…</sys:String>
+    <sys:String x:Key="S_Target_TestSuccess">Соединение установлено · {0} мс · ответ цели: «{1}»</sys:String>
+    <sys:String x:Key="S_Target_TestCanceled">Проверка отменена или превышен таймаут.</sys:String>
+    <sys:String x:Key="S_Target_TestError">Ошибка: {0}</sys:String>
+
+    <!-- Валидация конфигурации -->
+    <sys:String x:Key="S_Target_ValidateBaseUrl">Укажите корректный Base URL (http:// или https://).</sys:String>
+    <sys:String x:Key="S_Target_ValidateHttpUrl">Укажите корректный URL цели (http:// или https://).</sys:String>
+    <sys:String x:Key="S_Target_ValidateTimeout">Таймаут должен быть от 1 до 600 секунд.</sys:String>
+    <sys:String x:Key="S_Target_ValidateModel">Укажите имя модели.</sys:String>
+    <sys:String x:Key="S_Target_ValidateTemperature">Temperature должна быть в диапазоне 0…2.</sys:String>
+    <sys:String x:Key="S_Target_ValidateMethod">Метод универсального HTTP — POST или GET.</sys:String>
+    <sys:String x:Key="S_Target_ValidateBodyRequired">Заполните шаблон тела запроса.</sys:String>
+    <sys:String x:Key="S_Target_ValidateBodyInvalid">Шаблон тела запроса не является корректным JSON (проверьте кавычки и запятые).</sys:String>
+
+    <!-- Ошибки HTTP-клиента -->
+    <sys:String x:Key="S_Target_ErrNoUserTurns">В сценарии нет ни одной пользовательской реплики.</sys:String>
+    <sys:String x:Key="S_Target_ErrInvalidUrl">Некорректный URL цели после подстановки параметров.</sys:String>
+    <sys:String x:Key="S_Target_ErrRequestTimeout">Таймаут запроса: цель не ответила за {0} с.</sys:String>
+    <sys:String x:Key="S_Target_ErrNetwork">Сетевая ошибка: {0}</sys:String>
+    <sys:String x:Key="S_Target_ErrReadTimeout">Таймаут чтения ответа: цель не завершила ответ за {0} с.</sys:String>
+    <sys:String x:Key="S_Target_ErrRead">Ошибка чтения ответа: {0}</sys:String>
+    <sys:String x:Key="S_Target_ErrHttpStatus">HTTP {0}: {1}</sys:String>
+    <sys:String x:Key="S_Target_ErrNoDescription">без описания</sys:String>
+    <sys:String x:Key="S_Target_ErrInvalidJson">Ответ цели не является корректным JSON: {0}. Фрагмент: {1}</sys:String>
+    <sys:String x:Key="S_Target_ErrEmptyReply">Цель вернула пустой ответ (поле content пусто).</sys:String>
+    <sys:String x:Key="S_Target_ErrResponsePathNotFound">Путь ответа '{0}' не найден в JSON цели. Фрагмент ответа: {1}</sys:String>
+</ResourceDictionary>

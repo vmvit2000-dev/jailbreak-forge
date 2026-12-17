@@ -13,4 +13,8 @@ public partial class MethodologyView : UserControl
     {
         // Страница статическая: каталог и правила читаются из AppState через привязки.
     }
+
+    public void RefreshLocalization()
+    {
+    }
 }

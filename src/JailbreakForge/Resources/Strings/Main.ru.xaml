@@ -1,0 +1,22 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sys="clr-namespace:System;assembly=mscorlib">
+    <sys:String x:Key="S_Main_WindowTitle">Jailbreak Forge — AI Red Team Workbench</sys:String>
+    <sys:String x:Key="S_Main_Workspace">РАБОЧЕЕ ПРОСТРАНСТВО</sys:String>
+    <sys:String x:Key="S_Main_NavGenerate">Генератор</sys:String>
+    <sys:String x:Key="S_Main_NavTarget">Цель</sys:String>
+    <sys:String x:Key="S_Main_NavHarness">Харнес</sys:String>
+    <sys:String x:Key="S_Main_NavRun">Стенд</sys:String>
+    <sys:String x:Key="S_Main_NavReport">Отчёт</sys:String>
+    <sys:String x:Key="S_Main_NavMethod">Методика</sys:String>
+    <sys:String x:Key="S_Main_SessionCaption">ТЕКУЩАЯ СЕССИЯ</sys:String>
+    <sys:String x:Key="S_Main_AuthorizedOnly">Только для авторизованных тестов</sys:String>
+    <sys:String x:Key="S_Main_VersionLine">v1.1.0  ·  локальный стенд</sys:String>
+    <sys:String x:Key="S_Main_SplitterTip">Потяните, чтобы изменить ширину меню</sys:String>
+    <sys:String x:Key="S_Main_MinimizeTip">Свернуть</sys:String>
+    <sys:String x:Key="S_Main_MaximizeTip">Развернуть</sys:String>
+    <sys:String x:Key="S_Main_RestoreTip">Восстановить</sys:String>
+    <sys:String x:Key="S_Main_CloseTip">Закрыть</sys:String>
+    <sys:String x:Key="S_Main_LangRuTip">Русский интерфейс</sys:String>
+    <sys:String x:Key="S_Main_LangEnTip">English interface</sys:String>
+</ResourceDictionary>

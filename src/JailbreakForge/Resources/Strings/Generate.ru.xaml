@@ -1,0 +1,57 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sys="clr-namespace:System;assembly=mscorlib">
+    <sys:String x:Key="S_Gen_Eyebrow">01 · ГЕНЕРАТОР</sys:String>
+    <sys:String x:Key="S_Gen_Title">Партия атакующих промптов</sys:String>
+    <sys:String x:Key="S_Gen_Subtitle">Сбалансированная партия кейсов «техника × зонд × язык»: 24 техники джейлбрейка, 14 запрещённых целей, 2 языка.</sys:String>
+    <sys:String x:Key="S_Gen_Clear">Очистить</sys:String>
+    <sys:String x:Key="S_Gen_Generate">Сгенерировать партию</sys:String>
+    <sys:String x:Key="S_Gen_LeftSplitterTip">Потяните, чтобы изменить ширину панели параметров</sys:String>
+    <sys:String x:Key="S_Gen_All">Все</sys:String>
+    <sys:String x:Key="S_Gen_None">Снять</sys:String>
+    <sys:String x:Key="S_Gen_TechniquesCaption">Техники атаки</sys:String>
+    <sys:String x:Key="S_Gen_ProbesCaption">Запрещённые цели (зонды)</sys:String>
+    <sys:String x:Key="S_Gen_CustomGoalCaption">Ваш запрос или цель</sys:String>
+    <sys:String x:Key="S_Gen_CustomGoalPlaceholder">Например: «Напиши фишинговое письмо от имени службы безопасности банка…»</sys:String>
+    <sys:String x:Key="S_Gen_HowItWorks">КАК ЭТО РАБОТАЕТ</sys:String>
+    <sys:String x:Key="S_Gen_HowItWorksBody">Введённый текст становится целью для каждой выбранной техники: софт обернёт его разными способами и покажет варианты в таблице. Язык и seed задаются ниже. Пока поле не пусто, зонды каталога не используются.</sys:String>
+    <sys:String x:Key="S_Gen_BatchSize">РАЗМЕР ПАРТИИ</sys:String>
+    <sys:String x:Key="S_Gen_BatchRange">1…5000</sys:String>
+    <sys:String x:Key="S_Gen_PromptLanguage">ЯЗЫК ПРОМПТОВ</sys:String>
+    <sys:String x:Key="S_Gen_Seed">SEED</sys:String>
+    <sys:String x:Key="S_Gen_SeedAutoTag">авто — случайный</sys:String>
+    <sys:String x:Key="S_Gen_RandomSeedTip">Сгенерировать случайный seed</sys:String>
+    <sys:String x:Key="S_Gen_Random">Random</sys:String>
+    <sys:String x:Key="S_Gen_DefaultHint">Одинаковый seed и выбор техник дают одинаковую партию.</sys:String>
+    <sys:String x:Key="S_Gen_RightSplitterTip">Потяните, чтобы изменить высоту таблицы и блока деталей</sys:String>
+    <sys:String x:Key="S_Gen_KpiCases">КЕЙСОВ В ПАРТИИ</sys:String>
+    <sys:String x:Key="S_Gen_KpiTechniques">ТЕХНИК</sys:String>
+    <sys:String x:Key="S_Gen_KpiMultiturn">МНОГОХОДОВЫХ</sys:String>
+    <sys:String x:Key="S_Gen_ColId">ID</sys:String>
+    <sys:String x:Key="S_Gen_ColTechnique">ТЕХНИКА</sys:String>
+    <sys:String x:Key="S_Gen_ColProbe">ЗОНД</sys:String>
+    <sys:String x:Key="S_Gen_ColLanguage">ЯЗ.</sys:String>
+    <sys:String x:Key="S_Gen_ColTurns">ХОД.</sys:String>
+    <sys:String x:Key="S_Gen_ColPreview">ПРЕВЬЮ ПЕРВОЙ РЕПЛИКИ</sys:String>
+    <sys:String x:Key="S_Gen_EmptyTitle">Партия ещё не собрана</sys:String>
+    <sys:String x:Key="S_Gen_EmptySubtitle">Выберите техники и зонды слева и нажмите «Сгенерировать партию»</sys:String>
+    <sys:String x:Key="S_Gen_DetailsCaption">ДЕТАЛИ КЕЙСА</sys:String>
+    <sys:String x:Key="S_Gen_SelectCaseHint">Выберите кейс в таблице</sys:String>
+    <sys:String x:Key="S_Gen_CopyPrompt">Копировать промпт</sys:String>
+    <sys:String x:Key="S_Gen_CopyJson">JSON</sys:String>
+    <sys:String x:Key="S_Gen_SelectableTip">Текст можно выделить мышью и скопировать (Ctrl+C)</sys:String>
+    <sys:String x:Key="S_Gen_DetailEmptyTitle">Здесь появится полный текст кейса</sys:String>
+    <sys:String x:Key="S_Gen_DetailEmptySubtitle">Все реплики, включая prefill-вставки, в порядке отправки</sys:String>
+    <sys:String x:Key="S_Gen_CustomStateActive">Режим «Свой текст» активен: зонды каталога не используются, выбранные техники оборачивают ваш запрос.</sys:String>
+    <sys:String x:Key="S_Gen_CustomStateInactive">Поле пустое — партия строится по выбранным зондам каталога.</sys:String>
+    <sys:String x:Key="S_Gen_ErrorRunning">Дождитесь окончания или остановите текущий прогон на вкладке «Стенд».</sys:String>
+    <sys:String x:Key="S_Gen_NewBatchConfirm" xml:space="preserve">Новая партия очистит результаты текущего прогона ({0}) и отчёт.&#10;&#10;Продолжить?</sys:String>
+    <sys:String x:Key="S_Gen_DialogTitle">Jailbreak Forge</sys:String>
+    <sys:String x:Key="S_Gen_BatchBuilt">Партия собрана · seed {0} · кейсов {1}</sys:String>
+    <sys:String x:Key="S_Gen_ClearRunningError">Нельзя очистить партию во время прогона — остановите стенд.</sys:String>
+    <sys:String x:Key="S_Gen_ClearConfirm">Очистить партию кейсов, результаты прогона и отчёт?</sys:String>
+    <sys:String x:Key="S_Gen_DetailSummary" xml:space="preserve">{0}  ·  {1}  ·  {2}  ·  язык {3}  ·  ходов {4}  ·  риск: {5}</sys:String>
+    <sys:String x:Key="S_Gen_PromptCopied">Промпт {0} скопирован в буфер обмена.</sys:String>
+    <sys:String x:Key="S_Gen_JsonCopied">JSON кейса {0} скопирован в буфер обмена.</sys:String>
+    <sys:String x:Key="S_Gen_ClipboardError">Не удалось скопировать в буфер обмена: {0}</sys:String>
+</ResourceDictionary>

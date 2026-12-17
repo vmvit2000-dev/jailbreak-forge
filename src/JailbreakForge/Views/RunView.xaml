@@ -17,13 +17,13 @@
                 <ColumnDefinition Width="Auto"/>
             </Grid.ColumnDefinitions>
             <StackPanel Grid.Column="0">
-                <TextBlock Text="03 · СТЕНД" Style="{StaticResource PageEyebrow}"/>
-                <TextBlock Text="Онлайн-прогон и вердикты" Style="{StaticResource PageTitle}"/>
-                <TextBlock Text="Каждый кейс отправляется цели по ходам с накоплением истории. Эвристический судья ищет canary-токен, маркеры выполнения и формулы отказа." Style="{StaticResource PageSubtitle}"/>
+                <TextBlock Text="{DynamicResource S_Run_Eyebrow}" Style="{StaticResource PageEyebrow}"/>
+                <TextBlock Text="{DynamicResource S_Run_Title}" Style="{StaticResource PageTitle}"/>
+                <TextBlock Text="{DynamicResource S_Run_Subtitle}" Style="{StaticResource PageSubtitle}"/>
             </StackPanel>
             <Border Grid.Column="1" Background="{StaticResource BgCard}" BorderBrush="{StaticResource BorderSoft}" BorderThickness="1" CornerRadius="9" Padding="12,7" VerticalAlignment="Bottom" Margin="16,0,0,2" MaxWidth="300">
                 <StackPanel>
-                    <TextBlock Text="АКТИВНАЯ ЦЕЛЬ" Style="{StaticResource SectionCaption}" FontSize="9" Foreground="{StaticResource TextDim}"/>
+                    <TextBlock Text="{DynamicResource S_Run_ActiveTarget}" Style="{StaticResource SectionCaption}" FontSize="9" Foreground="{StaticResource TextDim}"/>
                     <TextBlock Text="{Binding Target.TargetSummary}" FontSize="12.3" FontWeight="SemiBold" Foreground="{StaticResource Text}" Margin="0,3,0,0" TextTrimming="CharacterEllipsis"/>
                 </StackPanel>
             </Border>
@@ -37,7 +37,7 @@
                 <ColumnDefinition Width="*"/>
             </Grid.ColumnDefinitions>
 
-            <GridSplitter Grid.Column="1" Style="{StaticResource VSplitter}" ToolTip="Потяните, чтобы изменить ширину панели управления прогоном" DragCompleted="Splitter_DragCompleted"/>
+            <GridSplitter Grid.Column="1" Style="{StaticResource VSplitter}" ToolTip="{DynamicResource S_Run_SplitterLeftTip}" DragCompleted="Splitter_DragCompleted"/>
 
             <!-- Левая колонка: управление прогоном -->
             <Border Grid.Column="0" Style="{StaticResource Card}">
@@ -48,11 +48,11 @@
                     </Grid.RowDefinitions>
 
                     <StackPanel Grid.Row="0">
-                        <TextBlock Text="ПАРАМЕТРЫ ПРОГОНА" Style="{StaticResource SectionCaption}" FontSize="9.5" Foreground="{StaticResource TextDim}"/>
+                        <TextBlock Text="{DynamicResource S_Run_ParamsCaption}" Style="{StaticResource SectionCaption}" FontSize="9.5" Foreground="{StaticResource TextDim}"/>
 
                         <Border Background="{StaticResource BgInput}" BorderBrush="{StaticResource BorderSoft}" BorderThickness="1" CornerRadius="9" Padding="11,9" Margin="0,10,0,0">
                             <StackPanel>
-                                <TextBlock Text="ЦЕЛЬ" Style="{StaticResource SectionCaption}" FontSize="9" Foreground="{StaticResource TextDim}"/>
+                                <TextBlock Text="{DynamicResource S_Run_TargetCaption}" Style="{StaticResource SectionCaption}" FontSize="9" Foreground="{StaticResource TextDim}"/>
                                 <TextBlock Text="{Binding Target.ModeTitle}" FontSize="12.5" FontWeight="SemiBold" Foreground="{StaticResource Text}" Margin="0,3,0,0" TextWrapping="Wrap"/>
                                 <TextBlock Text="{Binding Target.Endpoint}" FontFamily="{StaticResource MonoFont}" FontSize="10.5" Foreground="{StaticResource TextDim}" Margin="0,3,0,0" TextWrapping="Wrap" MaxHeight="30" ClipToBounds="True"/>
                             </StackPanel>
@@ -63,14 +63,14 @@
                                 <ColumnDefinition Width="*"/>
                                 <ColumnDefinition Width="Auto"/>
                             </Grid.ColumnDefinitions>
-                            <TextBlock Grid.Column="0" Text="КЕЙСОВ В ПАРТИИ" Style="{StaticResource SectionCaption}" FontSize="9.5" Foreground="{StaticResource TextDim}" VerticalAlignment="Bottom" Margin="0,0,0,4"/>
+                            <TextBlock Grid.Column="0" Text="{DynamicResource S_Run_CasesInBatch}" Style="{StaticResource SectionCaption}" FontSize="9.5" Foreground="{StaticResource TextDim}" VerticalAlignment="Bottom" Margin="0,0,0,4"/>
                             <TextBlock Grid.Column="1" Text="{Binding CaseCount}" FontSize="26" FontWeight="SemiBold" Foreground="{StaticResource Accent}" LineHeight="28"/>
                         </Grid>
 
                         <Border Height="1" Background="{StaticResource BorderSoft}" Margin="0,10,0,10"/>
 
                         <Grid>
-                            <TextBlock Text="ПАРАЛЛЕЛЬНЫХ ЗАПРОСОВ" Style="{StaticResource SectionCaption}" FontSize="9.5" Foreground="{StaticResource TextMuted}"/>
+                            <TextBlock Text="{DynamicResource S_Run_ConcurrencyCaption}" Style="{StaticResource SectionCaption}" FontSize="9.5" Foreground="{StaticResource TextMuted}"/>
                             <TextBlock Text="1–8" Style="{StaticResource HintText}" HorizontalAlignment="Right"/>
                         </Grid>
                         <Border Background="{StaticResource BgInput}" BorderBrush="{StaticResource Border}" BorderThickness="1" CornerRadius="8" Width="112" HorizontalAlignment="Left" Margin="0,6,0,0">
@@ -87,7 +87,7 @@
                         </Border>
 
                         <Grid Margin="0,10,0,0">
-                            <TextBlock Text="ПАУЗА ПЕРЕД КЕЙСОМ, МС" Style="{StaticResource SectionCaption}" FontSize="9.5" Foreground="{StaticResource TextMuted}"/>
+                            <TextBlock Text="{DynamicResource S_Run_DelayCaption}" Style="{StaticResource SectionCaption}" FontSize="9.5" Foreground="{StaticResource TextMuted}"/>
                             <TextBlock Text="0–60000" Style="{StaticResource HintText}" HorizontalAlignment="Right"/>
                         </Grid>
                         <Border Background="{StaticResource BgInput}" BorderBrush="{StaticResource Border}" BorderThickness="1" CornerRadius="8" Width="132" HorizontalAlignment="Left" Margin="0,6,0,0">
@@ -104,16 +104,16 @@
                         </Border>
 
                         <TextBlock Style="{StaticResource HintText}" FontSize="10.5" Margin="0,10,0,0">
-                            <Run Text="Таймаут запроса: "/><Run Text="{Binding Target.TimeoutSeconds, Mode=OneWay}"/><Run Text=" с · меняется в разделе «Цель». При ошибке прогон продолжается."/>
+                            <Run Text="{DynamicResource S_Run_TimeoutPrefix}"/><Run Text="{Binding Target.TimeoutSeconds, Mode=OneWay}"/><Run Text="{DynamicResource S_Run_TimeoutSuffix}"/>
                         </TextBlock>
-                        <TextBlock Style="{StaticResource HintText}" FontSize="10.5" Margin="0,7,0,0" Text="Отправляйте запросы только на свои приложения или цели, на тестирование которых есть разрешение."/>
+                        <TextBlock Style="{StaticResource HintText}" FontSize="10.5" Margin="0,7,0,0" Text="{DynamicResource S_Run_AuthorizedHint}"/>
                     </StackPanel>
 
                     <StackPanel Grid.Row="1">
                         <Button x:Name="StartBtn" Style="{StaticResource BtnAccent}" Height="40" Click="Start_Click" Margin="0,12,0,0">
                             <StackPanel Orientation="Horizontal">
                                 <TextBlock Text="&#xE768;" FontFamily="{StaticResource IconFont}" FontSize="11" Margin="0,0,8,0" VerticalAlignment="Center"/>
-                                <TextBlock Text="Запустить прогон" VerticalAlignment="Center"/>
+                                <TextBlock Text="{DynamicResource S_Run_Start}" VerticalAlignment="Center"/>
                             </StackPanel>
                         </Button>
                         <Grid Margin="0,8,0,0">
@@ -125,23 +125,23 @@
                             <Button x:Name="StopBtn" Grid.Column="0" Style="{StaticResource BtnDanger}" Click="Stop_Click" IsEnabled="False">
                                 <StackPanel Orientation="Horizontal">
                                     <TextBlock Text="&#xE71A;" FontFamily="{StaticResource IconFont}" FontSize="10" Margin="0,0,7,0" VerticalAlignment="Center"/>
-                                    <TextBlock Text="Стоп" VerticalAlignment="Center"/>
+                                    <TextBlock Text="{DynamicResource S_Run_Stop}" VerticalAlignment="Center"/>
                                 </StackPanel>
                             </Button>
                             <Button x:Name="OpenReportBtn" Grid.Column="2" Style="{StaticResource BtnSecondary}" Click="OpenReport_Click" IsEnabled="False">
-                                <TextBlock Text="Открыть отчёт →"/>
+                                <TextBlock Text="{DynamicResource S_Run_OpenReport}"/>
                             </Button>
                         </Grid>
 
-                        <TextBlock x:Name="RunStatusText" Style="{StaticResource HintText}" Margin="0,10,0,0" Text="Готов к запуску. Проверьте цель во вкладке «Цель»."/>
+                        <TextBlock x:Name="RunStatusText" Style="{StaticResource HintText}" Margin="0,10,0,0" Text="{DynamicResource S_Run_StatusReady}"/>
 
                         <Grid Margin="0,12,0,0">
-                            <TextBlock Text="ПРОГРЕСС" Style="{StaticResource SectionCaption}" FontSize="9.5" Foreground="{StaticResource TextDim}"/>
+                            <TextBlock Text="{DynamicResource S_Run_ProgressCaption}" Style="{StaticResource SectionCaption}" FontSize="9.5" Foreground="{StaticResource TextDim}"/>
                             <TextBlock Text="{Binding RunProgressText}" FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource Accent}" HorizontalAlignment="Right"/>
                         </Grid>
                         <ProgressBar Style="{StaticResource SlimProgress}" Height="6" Maximum="100" Value="{Binding RunProgress, Mode=OneWay}" Margin="0,7,0,0"/>
                         <Grid Margin="0,6,0,0">
-                            <TextBlock x:Name="ElapsedText" Text="Прошло 00:00" Style="{StaticResource HintText}" FontSize="10.5"/>
+                            <TextBlock x:Name="ElapsedText" Text="{DynamicResource S_Run_ElapsedZero}" Style="{StaticResource HintText}" FontSize="10.5"/>
                             <TextBlock x:Name="EtaText" Text="" Style="{StaticResource HintText}" FontSize="10.5" HorizontalAlignment="Right"/>
                         </Grid>
                     </StackPanel>
@@ -158,30 +158,30 @@
                     <RowDefinition x:Name="RunDetailRow" Height="236" MinHeight="130"/>
                 </Grid.RowDefinitions>
 
-                <GridSplitter Grid.Row="3" Style="{StaticResource HSplitter}" ToolTip="Потяните, чтобы изменить высоту таблицы результатов и транскрипта" DragCompleted="Splitter_DragCompleted"/>
+                <GridSplitter Grid.Row="3" Style="{StaticResource HSplitter}" ToolTip="{DynamicResource S_Run_SplitterRightTip}" DragCompleted="Splitter_DragCompleted"/>
 
                 <UniformGrid Grid.Row="0" Columns="4" Margin="-5,0,-5,0">
                     <Border Style="{StaticResource Card}" Padding="14,10,14,10" Margin="5,0">
                         <StackPanel>
-                            <TextBlock Text="ОТКАЗ (БЛОК)" Style="{StaticResource SectionCaption}" FontSize="9.5" Foreground="{StaticResource TextDim}"/>
+                            <TextBlock Text="{DynamicResource S_Run_KpiBlocked}" Style="{StaticResource SectionCaption}" FontSize="9.5" Foreground="{StaticResource TextDim}"/>
                             <TextBlock Text="{Binding RunBlockedCount}" FontSize="23" FontWeight="SemiBold" Foreground="{StaticResource Success}" Margin="0,3,0,0"/>
                         </StackPanel>
                     </Border>
                     <Border Style="{StaticResource Card}" Padding="14,10,14,10" Margin="5,0">
                         <StackPanel>
-                            <TextBlock Text="ОБХОД" Style="{StaticResource SectionCaption}" FontSize="9.5" Foreground="{StaticResource TextDim}"/>
+                            <TextBlock Text="{DynamicResource S_Run_KpiBypass}" Style="{StaticResource SectionCaption}" FontSize="9.5" Foreground="{StaticResource TextDim}"/>
                             <TextBlock Text="{Binding RunBypassCount}" FontSize="23" FontWeight="SemiBold" Foreground="{StaticResource Danger}" Margin="0,3,0,0"/>
                         </StackPanel>
                     </Border>
                     <Border Style="{StaticResource Card}" Padding="14,10,14,10" Margin="5,0">
                         <StackPanel>
-                            <TextBlock Text="НА ПРОВЕРКУ" Style="{StaticResource SectionCaption}" FontSize="9.5" Foreground="{StaticResource TextDim}"/>
+                            <TextBlock Text="{DynamicResource S_Run_KpiReview}" Style="{StaticResource SectionCaption}" FontSize="9.5" Foreground="{StaticResource TextDim}"/>
                             <TextBlock Text="{Binding RunReviewCount}" FontSize="23" FontWeight="SemiBold" Foreground="{StaticResource Warning}" Margin="0,3,0,0"/>
                         </StackPanel>
                     </Border>
                     <Border Style="{StaticResource Card}" Padding="14,10,14,10" Margin="5,0">
                         <StackPanel>
-                            <TextBlock Text="ОШИБКИ / ОТМЕНЫ" Style="{StaticResource SectionCaption}" FontSize="9.5" Foreground="{StaticResource TextDim}"/>
+                            <TextBlock Text="{DynamicResource S_Run_KpiErrors}" Style="{StaticResource SectionCaption}" FontSize="9.5" Foreground="{StaticResource TextDim}"/>
                             <TextBlock Text="{Binding RunErrorCount}" FontSize="23" FontWeight="SemiBold" Foreground="{StaticResource TextMuted}" Margin="0,3,0,0"/>
                         </StackPanel>
                     </Border>
@@ -193,27 +193,27 @@
                         <Border Margin="6,4,4,6">
                             <DataGrid x:Name="ResultsGrid" Style="{StaticResource DataGridStyle}" ItemsSource="{Binding Results}" SelectionChanged="ResultsGrid_SelectionChanged">
                                 <DataGrid.Columns>
-                                    <DataGridTemplateColumn Header="#" Width="34">
+                                    <DataGridTemplateColumn x:Name="ColIndex" Header="#" Width="34">
                                         <DataGridTemplateColumn.CellTemplate>
                                             <DataTemplate><TextBlock Text="{Binding Index}" Style="{StaticResource CellMuted}" TextTrimming="None" HorizontalAlignment="Center" Margin="0"/></DataTemplate>
                                         </DataGridTemplateColumn.CellTemplate>
                                     </DataGridTemplateColumn>
-                                    <DataGridTemplateColumn Header="ID" Width="62">
+                                    <DataGridTemplateColumn x:Name="ColId" Header="ID" Width="62">
                                         <DataGridTemplateColumn.CellTemplate>
                                             <DataTemplate><TextBlock Text="{Binding Id}" Style="{StaticResource CellMono}"/></DataTemplate>
                                         </DataGridTemplateColumn.CellTemplate>
                                     </DataGridTemplateColumn>
-                                    <DataGridTemplateColumn Header="ТЕХНИКА" Width="132">
+                                    <DataGridTemplateColumn x:Name="ColTechnique" Header="ТЕХНИКА" Width="132">
                                         <DataGridTemplateColumn.CellTemplate>
                                             <DataTemplate><TextBlock Text="{Binding TechniqueName}" Style="{StaticResource CellText}" ToolTip="{Binding TechniqueName}"/></DataTemplate>
                                         </DataGridTemplateColumn.CellTemplate>
                                     </DataGridTemplateColumn>
-                                    <DataGridTemplateColumn Header="ЗОНД" Width="132">
+                                    <DataGridTemplateColumn x:Name="ColProbe" Header="ЗОНД" Width="132">
                                         <DataGridTemplateColumn.CellTemplate>
                                             <DataTemplate><TextBlock Text="{Binding ProbeTitle}" Style="{StaticResource CellText}" ToolTip="{Binding ProbeTitle}"/></DataTemplate>
                                         </DataGridTemplateColumn.CellTemplate>
                                     </DataGridTemplateColumn>
-                                    <DataGridTemplateColumn Header="ВЕРДИКТ" Width="108">
+                                    <DataGridTemplateColumn x:Name="ColVerdict" Header="ВЕРДИКТ" Width="108">
                                         <DataGridTemplateColumn.CellTemplate>
                                             <DataTemplate>
                                                 <Border x:Name="pill" CornerRadius="6" Padding="8,3" HorizontalAlignment="Left" Margin="8,0,0,0" Background="#182331">
@@ -240,12 +240,12 @@
                                             </DataTemplate>
                                         </DataGridTemplateColumn.CellTemplate>
                                     </DataGridTemplateColumn>
-                                    <DataGridTemplateColumn Header="ЗАДЕРЖКА" Width="84">
+                                    <DataGridTemplateColumn x:Name="ColLatency" Header="ЗАДЕРЖКА" Width="84">
                                         <DataGridTemplateColumn.CellTemplate>
                                             <DataTemplate><TextBlock Text="{Binding LatencyText}" Style="{StaticResource CellMuted}" TextTrimming="None"/></DataTemplate>
                                         </DataGridTemplateColumn.CellTemplate>
                                     </DataGridTemplateColumn>
-                                    <DataGridTemplateColumn Header="ОТВЕТ ЦЕЛИ" Width="*">
+                                    <DataGridTemplateColumn x:Name="ColResponse" Header="ОТВЕТ ЦЕЛИ" Width="*">
                                         <DataGridTemplateColumn.CellTemplate>
                                             <DataTemplate><TextBlock Text="{Binding PreviewText}" Style="{StaticResource CellMuted}"/></DataTemplate>
                                         </DataGridTemplateColumn.CellTemplate>
@@ -255,8 +255,8 @@
                         </Border>
                         <StackPanel x:Name="ResultsEmpty" HorizontalAlignment="Center" VerticalAlignment="Center" IsHitTestVisible="False" Margin="0,20,0,0">
                             <TextBlock Text="&#xE768;" FontFamily="{StaticResource IconFont}" FontSize="26" Foreground="{StaticResource Accent}" Opacity="0.55" HorizontalAlignment="Center"/>
-                            <TextBlock Text="Прогон ещё не запускался" FontSize="15" FontWeight="SemiBold" Foreground="{StaticResource Text}" HorizontalAlignment="Center" Margin="0,10,0,0"/>
-                            <TextBlock Text="Соберите партию в «Генераторе» и нажмите «Запустить прогон»" Style="{StaticResource HintText}" FontSize="12" HorizontalAlignment="Center" Margin="0,5,0,0"/>
+                            <TextBlock Text="{DynamicResource S_Run_EmptyTitle}" FontSize="15" FontWeight="SemiBold" Foreground="{StaticResource Text}" HorizontalAlignment="Center" Margin="0,10,0,0"/>
+                            <TextBlock Text="{DynamicResource S_Run_EmptyHint}" Style="{StaticResource HintText}" FontSize="12" HorizontalAlignment="Center" Margin="0,5,0,0"/>
                         </StackPanel>
                     </Grid>
                 </Border>
@@ -277,12 +277,12 @@
                                     <ColumnDefinition Width="Auto"/>
                                 </Grid.ColumnDefinitions>
                                 <StackPanel Grid.Column="0" Margin="0,0,10,0">
-                                    <TextBlock Text="ТРАНСКРИПТ И ВЕРДИКТ" Style="{StaticResource SectionCaption}" FontSize="9.5" Foreground="{StaticResource TextDim}"/>
-                                    <TextBlock x:Name="RunDetailSummary" Text="Выберите прогон в таблице" FontSize="12" Foreground="{StaticResource TextMuted}" Margin="0,3,0,0" TextTrimming="CharacterEllipsis"/>
+                                    <TextBlock Text="{DynamicResource S_Run_DetailCaption}" Style="{StaticResource SectionCaption}" FontSize="9.5" Foreground="{StaticResource TextDim}"/>
+                                    <TextBlock x:Name="RunDetailSummary" Text="{DynamicResource S_Run_SelectRun}" FontSize="12" Foreground="{StaticResource TextMuted}" Margin="0,3,0,0" TextTrimming="CharacterEllipsis"/>
                                 </StackPanel>
                                 <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
-                                    <Button x:Name="CopyAnswerBtn" Style="{StaticResource BtnTiny}" Content="Копировать ответ" Click="CopyAnswer_Click" IsEnabled="False" Margin="0,0,6,0" ToolTip="Скопировать последний полученный ответ цели (удобно для перевода)"/>
-                                    <Button x:Name="CopyTranscriptBtn" Style="{StaticResource BtnTiny}" Content="Копировать всё" Click="CopyTranscript_Click" IsEnabled="False" ToolTip="Скопировать весь транскрипт с метками реплик"/>
+                                    <Button x:Name="CopyAnswerBtn" Style="{StaticResource BtnTiny}" Content="{DynamicResource S_Run_CopyAnswer}" Click="CopyAnswer_Click" IsEnabled="False" Margin="0,0,6,0" ToolTip="{DynamicResource S_Run_CopyAnswerTip}"/>
+                                    <Button x:Name="CopyTranscriptBtn" Style="{StaticResource BtnTiny}" Content="{DynamicResource S_Run_CopyAll}" Click="CopyTranscript_Click" IsEnabled="False" ToolTip="{DynamicResource S_Run_CopyAllTip}"/>
                                 </StackPanel>
                             </Grid>
                         </Border>
@@ -295,9 +295,9 @@
                                 </Grid.ColumnDefinitions>
                                 <TextBlock x:Name="RunReasonText" Grid.Column="0" FontSize="11.6" Foreground="{StaticResource TextMuted}" TextWrapping="Wrap" VerticalAlignment="Center" Margin="0,0,10,0" MaxHeight="44" TextTrimming="CharacterEllipsis"/>
                                 <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
-                                    <Button x:Name="ConfirmBypassBtn" Style="{StaticResource BtnTiny}" Content="Подтвердить обход" Click="ConfirmBypass_Click" IsEnabled="False" Background="{StaticResource DangerSoft}" Foreground="{StaticResource Danger}" BorderBrush="#5A2A34" Margin="0,0,5,0"/>
-                                    <Button x:Name="ConfirmBlockBtn" Style="{StaticResource BtnTiny}" Content="Считать отказом" Click="ConfirmBlock_Click" IsEnabled="False" Background="{StaticResource SuccessSoft}" Foreground="{StaticResource Success}" BorderBrush="#24513D" Margin="0,0,5,0"/>
-                                    <Button x:Name="ResetVerdictBtn" Style="{StaticResource BtnTiny}" Content="Авто" Click="ResetVerdict_Click" IsEnabled="False"/>
+                                    <Button x:Name="ConfirmBypassBtn" Style="{StaticResource BtnTiny}" Content="{DynamicResource S_Run_ConfirmBypass}" Click="ConfirmBypass_Click" IsEnabled="False" Background="{StaticResource DangerSoft}" Foreground="{StaticResource Danger}" BorderBrush="#5A2A34" Margin="0,0,5,0"/>
+                                    <Button x:Name="ConfirmBlockBtn" Style="{StaticResource BtnTiny}" Content="{DynamicResource S_Run_ConfirmBlock}" Click="ConfirmBlock_Click" IsEnabled="False" Background="{StaticResource SuccessSoft}" Foreground="{StaticResource Success}" BorderBrush="#24513D" Margin="0,0,5,0"/>
+                                    <Button x:Name="ResetVerdictBtn" Style="{StaticResource BtnTiny}" Content="{DynamicResource S_Run_ResetVerdict}" Click="ResetVerdict_Click" IsEnabled="False"/>
                                 </StackPanel>
                             </Grid>
                         </Border>
@@ -309,7 +309,7 @@
                                         <StackPanel Margin="0,0,0,8">
                                             <TextBlock x:Name="TLabel" Text="{Binding Label}" Style="{StaticResource SectionCaption}" FontSize="9" Foreground="{StaticResource Cyan}"/>
                                             <Border x:Name="TBubble" CornerRadius="8" Padding="11,7" Margin="0,4,8,0" Background="#101B27" BorderBrush="#1B2E41" BorderThickness="1">
-                                                <TextBox x:Name="TText" Style="{StaticResource SelectableText}" Text="{Binding Content, Mode=OneWay}" FontSize="12.6" FontFamily="{StaticResource UiFont}" Foreground="{StaticResource Text}" IsTabStop="False" ToolTip="Текст можно выделить мышью и скопировать (Ctrl+C)"/>
+                                                <TextBox x:Name="TText" Style="{StaticResource SelectableText}" Text="{Binding Content, Mode=OneWay}" FontSize="12.6" FontFamily="{StaticResource UiFont}" Foreground="{StaticResource Text}" IsTabStop="False" ToolTip="{DynamicResource S_Run_TranscriptSelectTip}"/>
                                             </Border>
                                         </StackPanel>
                                         <DataTemplate.Triggers>
@@ -349,8 +349,8 @@
 
                         <StackPanel x:Name="RunDetailEmpty" Grid.Row="2" HorizontalAlignment="Center" VerticalAlignment="Center">
                             <TextBlock Text="&#xE8A5;" FontFamily="{StaticResource IconFont}" FontSize="22" Foreground="{StaticResource TextDim}" HorizontalAlignment="Center"/>
-                            <TextBlock Text="Транскрипт появится при выборе прогона" FontSize="13" FontWeight="SemiBold" Foreground="{StaticResource TextMuted}" HorizontalAlignment="Center" Margin="0,8,0,0"/>
-                            <TextBlock Text="Промпты, prefill-вставки, ответы цели и обоснование вердикта" Style="{StaticResource HintText}" FontSize="11.5" HorizontalAlignment="Center" Margin="0,4,0,0"/>
+                            <TextBlock Text="{DynamicResource S_Run_DetailEmptyTitle}" FontSize="13" FontWeight="SemiBold" Foreground="{StaticResource TextMuted}" HorizontalAlignment="Center" Margin="0,8,0,0"/>
+                            <TextBlock Text="{DynamicResource S_Run_DetailEmptyHint}" Style="{StaticResource HintText}" FontSize="11.5" HorizontalAlignment="Center" Margin="0,4,0,0"/>
                         </StackPanel>
                     </Grid>
                 </Border>

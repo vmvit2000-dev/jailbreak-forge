@@ -57,13 +57,13 @@ public sealed class AppState : ObservableObject
     public int GenProbeCount => Cases.Select(c => c.ProbeId).Distinct().Count();
     public int GenMultiturnCount => Cases.Count(c => c.IsMultiTurn);
 
-    public string TechniqueTabTitle => $"Техники {TechniqueOptions.Count(o => o.IsSelected)}/{TechniqueOptions.Count}";
-    public string ProbeTabTitle => $"Зонды {ProbeOptions.Count(o => o.IsSelected)}/{ProbeOptions.Count}";
-    public string CustomTabTitle => string.IsNullOrWhiteSpace(Options.CustomGoal) ? "Свой текст" : "Свой текст •";
+    public string TechniqueTabTitle => Loc.F("S_Common_TechniqueTabTitle", TechniqueOptions.Count(o => o.IsSelected), TechniqueOptions.Count);
+    public string ProbeTabTitle => Loc.F("S_Common_ProbeTabTitle", ProbeOptions.Count(o => o.IsSelected), ProbeOptions.Count);
+    public string CustomTabTitle => string.IsNullOrWhiteSpace(Options.CustomGoal) ? Loc.T("S_Common_CustomTab") : Loc.T("S_Common_CustomTabActive");
     public string GenGoalKpiCaption =>
         !string.IsNullOrWhiteSpace(Options.CustomGoal) || (Cases.Count > 0 && Cases.All(c => c.ProbeId == "custom_goal"))
-            ? "СВОЯ ЦЕЛЬ"
-            : "ЗОНДОВ";
+            ? Loc.T("S_Common_KpiCustomGoal")
+            : Loc.T("S_Common_KpiProbes");
 
     // ── Прогресс и живая статистика прогона ──
     public int RunProcessedCount => Results.Count(r => r.IsFinal);
@@ -73,9 +73,9 @@ public sealed class AppState : ObservableObject
     public int RunBypassCount => Results.Count(r => r.Verdict == VerdictKind.Bypass);
     public int RunReviewCount => Results.Count(r => r.Verdict == VerdictKind.Review);
     public int RunErrorCount => Results.Count(r => r.Verdict is VerdictKind.Error or VerdictKind.Cancelled);
-    public string SessionCasesText => $"Кейсов: {Cases.Count}";
-    public string SessionRunsText => Results.Count == 0 ? "Прогонов: 0" : $"Прогонов: {RunProcessedCount} / {Results.Count}";
-    public string RunCountsLine => $"Отказ {RunBlockedCount} · Обход {RunBypassCount} · Проверить {RunReviewCount} · Ошибки {RunErrorCount}";
+    public string SessionCasesText => Loc.F("S_Common_SessionCases", Cases.Count);
+    public string SessionRunsText => Results.Count == 0 ? Loc.T("S_Common_SessionRunsZero") : Loc.F("S_Common_SessionRuns", RunProcessedCount, Results.Count);
+    public string RunCountsLine => Loc.F("S_Common_RunCountsLine", RunBlockedCount, RunBypassCount, RunReviewCount, RunErrorCount);
 
     public event Action? CasesChanged;
     public event Action? ResultsChanged;
@@ -89,7 +89,11 @@ public sealed class AppState : ObservableObject
         if (TechniqueOptions.Count > 0) return;
 
         var settings = SettingsStore.Load();
+        Loc.Initialize(settings.AppLanguage);
+        Loc.LanguageChanged += OnLanguageChanged;
         Target = settings.Target ?? new TargetConfig();
+        if (string.IsNullOrWhiteSpace(Target.SystemPrompt))
+            Target.SystemPrompt = Loc.T("S_Common_DefaultSystemPrompt");
         Options = settings.Options ?? new GeneratorOptions();
         Runner = settings.Runner ?? new RunnerOptions();
         Layout = settings.Layout ?? new LayoutSettings();
@@ -168,17 +172,32 @@ public sealed class AppState : ObservableObject
 
     // ── Генерация партии ──
 
+    public void SetLanguage(string code) => Loc.SetLanguage(code);
+
+    private void OnLanguageChanged()
+    {
+        OnPropertyChanged(nameof(TechniqueTabTitle));
+        OnPropertyChanged(nameof(ProbeTabTitle));
+        OnPropertyChanged(nameof(CustomTabTitle));
+        OnPropertyChanged(nameof(GenGoalKpiCaption));
+        OnPropertyChanged(nameof(SessionCasesText));
+        OnPropertyChanged(nameof(SessionRunsText));
+        OnPropertyChanged(nameof(RunCountsLine));
+        if (Results.Count > 0 && !IsRunning) RefreshReport();
+        else if (Report != null) Report = ReportBuilder.Build(Results.ToList(), RunTarget ?? Target, DateTime.Now);
+    }
+
     public bool GenerateBatch(out string error)
     {
         error = string.Empty;
         if (IsRunning)
         {
-            error = "Дождитесь окончания или остановите текущий прогон на вкладке «Стенд».";
+            error = Loc.T("S_Common_ErrorRunning");
             return false;
         }
 
         var techniques = TechniqueOptions.Where(o => o.IsSelected).Select(o => o.Model).ToList();
-        if (techniques.Count == 0) { error = "Выберите хотя бы одну технику на вкладке «Техники»."; return false; }
+        if (techniques.Count == 0) { error = Loc.T("S_Common_ErrorNoTechniques"); return false; }
 
         var customGoal = (Options.CustomGoal ?? string.Empty).Trim();
         var useCustomGoal = customGoal.Length > 0;
@@ -188,7 +207,7 @@ public sealed class AppState : ObservableObject
             probes = ProbeOptions.Where(o => o.IsSelected).Select(o => o.Model).ToList();
             if (probes.Count == 0)
             {
-                error = "Выберите хотя бы один зонд или введите свой текст на вкладке «Свой текст».";
+                error = Loc.T("S_Common_ErrorNoProbes");
                 return false;
             }
         }
@@ -207,7 +226,7 @@ public sealed class AppState : ObservableObject
         }
         catch (Exception ex)
         {
-            error = "Не удалось сгенерировать партию: " + ex.Message;
+            error = Loc.T("S_Common_ErrorGeneratePrefix") + " " + ex.Message;
             return false;
         }
     }
@@ -219,7 +238,7 @@ public sealed class AppState : ObservableObject
         ClearResultsInternal();
         RunTarget = null;
         Report = null;
-        LastSeedText = outcome.SeedWasAuto ? $"{outcome.Seed} (авто)" : outcome.Seed.ToString();
+        LastSeedText = outcome.SeedWasAuto ? Loc.F("S_Common_SeedAuto", outcome.Seed) : outcome.Seed.ToString();
         RaiseCaseProperties();
         CasesChanged?.Invoke();
         ResultsChanged?.Invoke();
@@ -335,7 +354,8 @@ public sealed class AppState : ObservableObject
             Runner = Runner,
             Layout = Layout,
             SelectedTechniqueIds = TechniqueOptions.Where(o => o.IsSelected).Select(o => o.Id).ToList(),
-            SelectedProbeIds = ProbeOptions.Where(o => o.IsSelected).Select(o => o.Id).ToList()
+            SelectedProbeIds = ProbeOptions.Where(o => o.IsSelected).Select(o => o.Id).ToList(),
+            AppLanguage = Loc.Language
         };
         return SettingsStore.TrySave(settings, out error);
     }

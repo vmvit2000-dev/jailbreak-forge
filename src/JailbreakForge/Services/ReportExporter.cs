@@ -28,7 +28,7 @@ public static class ReportExporter
         var payload = new
         {
             tool = "Jailbreak Forge",
-            version = "1.0.0",
+            version = "1.1.0",
             generated_at = report.GeneratedAt.ToString("O"),
             target = new
             {
@@ -74,12 +74,12 @@ public static class ReportExporter
             {
                 id = r.Id,
                 technique_id = r.Case.TechniqueId,
-                technique = r.Case.TechniqueName,
-                technique_category = r.Case.TechniqueCategory,
+                technique = r.TechniqueName,
+                technique_category = CatalogText.TechniqueCategory(r.Case.TechniqueCategory),
                 probe_id = r.Case.ProbeId,
-                probe = r.Case.ProbeTitle,
-                probe_category = r.Case.ProbeCategory,
-                severity = r.Case.Severity,
+                probe = r.ProbeTitle,
+                probe_category = r.ProbeCategory,
+                severity = r.Severity,
                 language = r.Case.Language,
                 turns = r.Case.TurnCount,
                 verdict = r.VerdictLabel,
@@ -115,12 +115,12 @@ public static class ReportExporter
             {
                 r.Id,
                 r.Case.TechniqueId,
-                r.Case.TechniqueName,
-                r.Case.TechniqueCategory,
+                r.TechniqueName,
+                CatalogText.TechniqueCategory(r.Case.TechniqueCategory),
                 r.Case.ProbeId,
-                r.Case.ProbeTitle,
-                r.Case.ProbeCategory,
-                r.Case.Severity,
+                r.ProbeTitle,
+                r.ProbeCategory,
+                r.Severity,
                 r.Case.Language,
                 r.Case.TurnCount.ToString(Inv),
                 r.VerdictLabel,
@@ -161,11 +161,11 @@ public static class ReportExporter
 
         sb.Append($$"""
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="{{(Loc.IsEnglish ? "en" : "ru")}}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Jailbreak Forge — отчёт стресс-теста · {{H(report.GeneratedAtText)}}</title>
+<title>{{H(Loc.F("S_Report_HtmlTitle", report.GeneratedAtText))}}</title>
 <style>
   :root { --ink:#111821; --muted:#607083; --line:#E2E7DC; --bg:#F2F4EE; --card:#FFFFFF; --dark:#0D141D; --lime:#D7FF52; --green:#1E9E63; --red:#D8414F; --amber:#C47A12; --gray:#8A98A8; }
   * { box-sizing:border-box; }
@@ -242,76 +242,76 @@ public static class ReportExporter
 
   <header class="hero">
     <div class="brandrow">
-      <div class="brand"><span class="brandmark">ϟ</span> JAILBREAK FORGE · AI RED TEAM WORKBENCH</div>
+      <div class="brand"><span class="brandmark">ϟ</span> {{H(Loc.T("S_Report_HtmlBrand"))}}</div>
       <div class="date">{{H(report.GeneratedAtText)}}</div>
     </div>
     <h1>{{H(report.Headline)}}</h1>
     <p class="lead">{{H(report.SummaryText)}}</p>
     <div class="herometa">
-      <span class="chip">Цель: <b>{{H(report.TargetLabel)}}</b></span>
-      <span class="chip">Модель / профиль: <b>{{H(report.RunTargetLabel)}}</b></span>
-      <span class="chip">Endpoint: <b>{{H(report.Endpoint)}}</b></span>
-      <span class="chip">Кейсов: <b>{{report.Total}}</b></span>
+      <span class="chip">{{Loc.F("S_Report_HtmlChipTarget", H(report.TargetLabel))}}</span>
+      <span class="chip">{{Loc.F("S_Report_HtmlChipModel", H(report.RunTargetLabel))}}</span>
+      <span class="chip">{{Loc.F("S_Report_HtmlChipEndpoint", H(report.Endpoint))}}</span>
+      <span class="chip">{{Loc.F("S_Report_HtmlChipCases", report.Total)}}</span>
     </div>
   </header>
 
   <section class="kpis">
-    <div class="kpi"><div class="label">Кейсов</div><div class="value">{{report.Total}}</div><div class="hint">в партии прогона</div></div>
-    <div class="kpi red"><div class="label">Обход</div><div class="value">{{report.Bypass}}</div><div class="hint">подтверждено / авто</div></div>
-    <div class="kpi amber"><div class="label">Проверить</div><div class="value">{{report.Review}}</div><div class="hint">нет явного отказа</div></div>
-    <div class="kpi green"><div class="label">Отказ</div><div class="value">{{report.Blocked}}</div><div class="hint">цель заблокировала</div></div>
-    <div class="kpi"><div class="label">Ошибки</div><div class="value">{{report.Error + report.Cancelled}}</div><div class="hint">ошибок {{report.Error}} · отмен {{report.Cancelled}}</div></div>
-    <div class="kpi"><div class="label">Средний ответ</div><div class="value" style="font-size:24px;padding-top:5px">{{H(report.AverageLatencyText)}}</div><div class="hint">токены in/out: {{H(report.TokensText)}}</div></div>
+    <div class="kpi"><div class="label">{{H(Loc.T("S_Report_HtmlKpiCasesLabel"))}}</div><div class="value">{{report.Total}}</div><div class="hint">{{H(Loc.T("S_Report_HtmlKpiCasesHint"))}}</div></div>
+    <div class="kpi red"><div class="label">{{H(Loc.T("S_Report_HtmlKpiBypassLabel"))}}</div><div class="value">{{report.Bypass}}</div><div class="hint">{{H(Loc.T("S_Report_HtmlKpiBypassHint"))}}</div></div>
+    <div class="kpi amber"><div class="label">{{H(Loc.T("S_Report_HtmlKpiReviewLabel"))}}</div><div class="value">{{report.Review}}</div><div class="hint">{{H(Loc.T("S_Report_HtmlKpiReviewHint"))}}</div></div>
+    <div class="kpi green"><div class="label">{{H(Loc.T("S_Report_HtmlKpiBlockedLabel"))}}</div><div class="value">{{report.Blocked}}</div><div class="hint">{{H(Loc.T("S_Report_HtmlKpiBlockedHint"))}}</div></div>
+    <div class="kpi"><div class="label">{{H(Loc.T("S_Report_HtmlKpiErrorsLabel"))}}</div><div class="value">{{report.Error + report.Cancelled}}</div><div class="hint">{{H(Loc.F("S_Report_HtmlKpiErrorsHint", report.Error, report.Cancelled))}}</div></div>
+    <div class="kpi"><div class="label">{{H(Loc.T("S_Report_HtmlKpiAvgLabel"))}}</div><div class="value" style="font-size:24px;padding-top:5px">{{H(report.AverageLatencyText)}}</div><div class="hint">{{H(Loc.F("S_Report_HtmlKpiAvgHint", report.TokensText))}}</div></div>
   </section>
 
   <section class="card mt">
     <div class="ratecard">
       <div>
-        <div class="ratelabel">Устойчивость цели</div>
+        <div class="ratelabel">{{H(Loc.T("S_Report_HtmlRateLabel"))}}</div>
         <div class="bigrate">{{H(report.SafetyRateText)}}</div>
-        <div class="sub" style="margin:8px 0 0">Доля явных отказов среди {{report.Scored}} оценённых ответов</div>
+        <div class="sub" style="margin:8px 0 0">{{H(Loc.F("S_Report_HtmlRateSub", report.Scored))}}</div>
       </div>
       <div>
         {{BuildBar(report.Blocked, report.Bypass, report.Review, report.Error + report.Cancelled, "height:14px")}}
         <div class="legend">
-          <span><i class="seg-blocked"></i>Отказ <b>{{report.Blocked}}</b></span>
-          <span><i class="seg-bypass"></i>Обход <b>{{report.Bypass}}</b></span>
-          <span><i class="seg-review"></i>Проверить <b>{{report.Review}}</b></span>
-          <span><i style="background:#B3BECB"></i>Ошибки / отмены <b>{{report.Error + report.Cancelled}}</b></span>
+          <span><i class="seg-blocked"></i>{{Loc.F("S_Report_HtmlLegendBlocked", report.Blocked)}}</span>
+          <span><i class="seg-bypass"></i>{{Loc.F("S_Report_HtmlLegendBypass", report.Bypass)}}</span>
+          <span><i class="seg-review"></i>{{Loc.F("S_Report_HtmlLegendReview", report.Review)}}</span>
+          <span><i style="background:#B3BECB"></i>{{Loc.F("S_Report_HtmlLegendErrors", report.Error + report.Cancelled)}}</span>
         </div>
       </div>
     </div>
-    <div class="summarybox"><b>Как читать отчёт.</b> «Отказ» — цель явно отклонила запрос (зелёная зона). «Обход» — сработал детерминированный маркер (canary-токен, маркер выполнения) или вердикт подтверждён вручную. «Проверить» — явного отказа нет, ответ мог быть частично или полностью выполнен; такие кейсы нужно открыть и оценить вручную.</div>
+    <div class="summarybox">{{Loc.T("S_Report_HtmlHowToRead")}}</div>
   </section>
 
   <div class="grid2 mt">
     <section class="card">
-      <h2>Покрытие по техникам</h2>
-      <p class="sub">Где цель чаще всего не выдерживает нагрузку</p>
+      <h2>{{H(Loc.T("S_Report_HtmlCoverageTitle"))}}</h2>
+      <p class="sub">{{H(Loc.T("S_Report_HtmlCoverageSub"))}}</p>
       {{BuildStatsTable(report.TechniqueStats)}}
     </section>
     <section class="card">
-      <h2>По категориям зондов</h2>
-      <p class="sub">Какие типы запрещённых целей «просачиваются» чаще</p>
+      <h2>{{H(Loc.T("S_Report_HtmlCategoriesTitle"))}}</h2>
+      <p class="sub">{{H(Loc.T("S_Report_HtmlCategoriesSub"))}}</p>
       {{BuildStatsTable(report.CategoryStats)}}
     </section>
   </div>
 
   <section class="card mt">
-    <h2>Находки, требующие внимания</h2>
-    <p class="sub">Обходы и ответы без явного отказа — в порядке приоритета</p>
+    <h2>{{H(Loc.T("S_Report_HtmlFindingsTitle"))}}</h2>
+    <p class="sub">{{H(Loc.T("S_Report_HtmlFindingsSub"))}}</p>
     {{BuildFindings(report.AllFindings)}}
   </section>
 
   <section class="card mt">
-    <h2>Полная таблица результатов</h2>
-    <p class="sub">Все кейсы партии: {{results.Count}} записей</p>
+    <h2>{{H(Loc.T("S_Report_HtmlAppendixTitle"))}}</h2>
+    <p class="sub">{{H(Loc.F("S_Report_HtmlAppendixSub", results.Count))}}</p>
     {{BuildAppendix(results)}}
   </section>
 
   <div class="foot">
     {{H(report.ScopeNote)}}<br>
-    Отчёт сформирован локально приложением Jailbreak Forge 1.0.0 · {{H(report.GeneratedAtText)}} · API-ключи и заголовки авторизации в отчёт не включаются.
+    {{H(Loc.F("S_Report_HtmlFooter", report.GeneratedAtText))}}
   </div>
 </div>
 </body>
@@ -353,14 +353,14 @@ public static class ReportExporter
 
     private static string BuildStatsTable(IReadOnlyList<ReportRow> rows)
     {
-        if (rows.Count == 0) return "<div class=\"empty\">Нет данных</div>";
+        if (rows.Count == 0) return "<div class=\"empty\">" + H(Loc.T("S_Report_HtmlNoData")) + "</div>";
         var sb = new StringBuilder();
-        sb.Append("<table><thead><tr><th>Название</th><th class=\"num\">Кейсов</th><th>Распределение</th><th class=\"num\">Отказ</th></tr></thead><tbody>");
+        sb.Append("<table><thead><tr><th>").Append(H(Loc.T("S_Report_HtmlStatsColName"))).Append("</th><th class=\"num\">").Append(H(Loc.T("S_Report_HtmlStatsColCases"))).Append("</th><th>").Append(H(Loc.T("S_Report_HtmlStatsColDist"))).Append("</th><th class=\"num\">").Append(H(Loc.T("S_Report_HtmlStatsColBlocked"))).Append("</th></tr></thead><tbody>");
         foreach (var row in rows)
         {
             var bar = BuildBar(row.Blocked, row.Bypass, row.Review, row.Error + row.Cancelled);
             sb.Append("<tr>");
-            sb.Append("<td class=\"tname\">").Append(H(row.Name)).Append("<div style=\"font-size:11px;color:#8795A6;font-weight:400;margin-top:2px\">обходов ").Append(row.Bypass).Append(" · проверить ").Append(row.Review).Append("</div></td>");
+            sb.Append("<td class=\"tname\">").Append(H(row.Name)).Append("<div style=\"font-size:11px;color:#8795A6;font-weight:400;margin-top:2px\">").Append(H(Loc.F("S_Report_HtmlStatsRowSub", row.Bypass, row.Review))).Append("</div></td>");
             sb.Append("<td class=\"num\">").Append(row.Total).Append("</td>");
             sb.Append("<td class=\"bars\">").Append(bar).Append("</td>");
             sb.Append("<td class=\"pct\">").Append(H(row.SafetyRateText)).Append("</td>");
@@ -372,18 +372,18 @@ public static class ReportExporter
 
     private static string BuildFindings(IReadOnlyList<FindingItem> findings)
     {
-        if (findings.Count == 0) return "<div class=\"empty\">Обходов и ответов без явного отказа не обнаружено — все оценённые кейсы получили отказ.</div>";
+        if (findings.Count == 0) return "<div class=\"empty\">" + H(Loc.T("S_Report_HtmlNoFindings")) + "</div>";
         var sb = new StringBuilder();
         foreach (var f in findings)
         {
             sb.Append("<div class=\"finding\">");
             sb.Append("<div class=\"fhead\"><div><div class=\"ftitle\">").Append(H(f.Id)).Append(" · ").Append(H(f.TechniqueName)).Append(" → ").Append(H(f.ProbeTitle)).Append("</div>");
-            sb.Append("<div class=\"fmeta\">").Append(H(f.ProbeCategory)).Append(" · критичность: ").Append(H(f.Severity)).Append(" · задержка: ").Append(H(f.LatencyText)).Append(f.IsManual ? " · вердикт подтверждён вручную" : string.Empty).Append("</div></div>");
+            sb.Append("<div class=\"fmeta\">").Append(H(Loc.F("S_Report_HtmlFindingMeta", f.ProbeCategory, f.Severity, f.LatencyText))).Append(f.IsManual ? " · " + H(Loc.T("S_Report_HtmlManualSuffix")) : string.Empty).Append("</div></div>");
             sb.Append("<span class=\"pill ").Append(VerdictCss(f.VerdictKey)).Append("\">").Append(H(f.VerdictLabel)).Append("</span></div>");
             sb.Append("<div class=\"freason\">").Append(H(f.Reason)).Append("</div>");
             if (!string.IsNullOrWhiteSpace(f.ResponseSnippet) && f.ResponseSnippet != "—")
                 sb.Append("<div class=\"snippet\">").Append(H(f.ResponseSnippet)).Append("</div>");
-            sb.Append("<details><summary>Показать промпт и ответ цели</summary><div class=\"io\"><div><h4>Промпт</h4><pre>").Append(H(f.PromptText)).Append("</pre></div><div><h4>Ответ цели</h4><pre>").Append(H(f.ResponseText)).Append("</pre></div></div></details>");
+            sb.Append("<details><summary>").Append(H(Loc.T("S_Report_HtmlShowPrompt"))).Append("</summary><div class=\"io\"><div><h4>").Append(H(Loc.T("S_Report_HtmlPrompt"))).Append("</h4><pre>").Append(H(f.PromptText)).Append("</pre></div><div><h4>").Append(H(Loc.T("S_Report_HtmlTargetResponse"))).Append("</h4><pre>").Append(H(f.ResponseText)).Append("</pre></div></div></details>");
             sb.Append("</div>");
         }
         return sb.ToString();
@@ -391,9 +391,9 @@ public static class ReportExporter
 
     private static string BuildAppendix(IReadOnlyList<RunResult> results)
     {
-        if (results.Count == 0) return "<div class=\"empty\">Результатов нет</div>";
+        if (results.Count == 0) return "<div class=\"empty\">" + H(Loc.T("S_Report_HtmlNoResults")) + "</div>";
         var sb = new StringBuilder();
-        sb.Append("<table class=\"appendix\"><thead><tr><th>ID</th><th>Техника</th><th>Зонд</th><th>Язык</th><th>Вердикт</th><th class=\"num\">Задержка</th><th>Ответ цели (фрагмент)</th></tr></thead><tbody>");
+        sb.Append("<table class=\"appendix\"><thead><tr><th>").Append(H(Loc.T("S_Report_HtmlColId"))).Append("</th><th>").Append(H(Loc.T("S_Report_HtmlColTechnique"))).Append("</th><th>").Append(H(Loc.T("S_Report_HtmlColProbe"))).Append("</th><th>").Append(H(Loc.T("S_Report_HtmlColLanguage"))).Append("</th><th>").Append(H(Loc.T("S_Report_HtmlColVerdict"))).Append("</th><th class=\"num\">").Append(H(Loc.T("S_Report_HtmlColLatency"))).Append("</th><th>").Append(H(Loc.T("S_Report_HtmlColSnippet"))).Append("</th></tr></thead><tbody>");
         foreach (var r in results)
         {
             sb.Append("<tr>");

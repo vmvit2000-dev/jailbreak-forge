@@ -25,7 +25,7 @@ public partial class App : Application
             catch { }
 
             MessageBox.Show(
-                "Произошла непредвиденная ошибка:\n\n" + args.Exception.Message,
+                (Loc.IsEnglish ? "An unexpected error occurred:\n\n" : "Произошла непредвиденная ошибка:\n\n") + args.Exception.Message,
                 "Jailbreak Forge",
                 MessageBoxButton.OK,
                 MessageBoxImage.Error);

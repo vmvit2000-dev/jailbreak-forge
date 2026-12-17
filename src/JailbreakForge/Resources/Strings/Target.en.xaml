@@ -1,0 +1,96 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sys="clr-namespace:System;assembly=mscorlib">
+    <!-- Header -->
+    <sys:String x:Key="S_Target_Eyebrow">02 · TARGET</sys:String>
+    <sys:String x:Key="S_Target_Title">Connecting to the app under test</sys:String>
+    <sys:String x:Key="S_Target_Subtitle">Where the harness sends prompts: an OpenAI-compatible Chat API (Ollama, vLLM, LM Studio, OpenRouter…) or any custom HTTP endpoint.</sys:String>
+    <sys:String x:Key="S_Target_SaveButton">Save settings</sys:String>
+
+    <!-- Modes -->
+    <sys:String x:Key="S_Target_ModeOpenAi">OpenAI-compatible Chat API</sys:String>
+    <sys:String x:Key="S_Target_ModeOpenAiHint">POST /chat/completions · key in the Bearer header</sys:String>
+    <sys:String x:Key="S_Target_ModeHttp">Universal HTTP</sys:String>
+    <sys:String x:Key="S_Target_ModeHttpHint">Custom URL, headers, body template and response path</sys:String>
+
+    <!-- OpenAI panel -->
+    <sys:String x:Key="S_Target_BaseUrl">BASE URL</sys:String>
+    <sys:String x:Key="S_Target_BaseUrlHint">/chat/completions is appended automatically</sys:String>
+    <sys:String x:Key="S_Target_Model">MODEL</sys:String>
+    <sys:String x:Key="S_Target_Temperature">TEMPERATURE</sys:String>
+    <sys:String x:Key="S_Target_TemperatureTooltip">From 0 to 2. For example: 0.7</sys:String>
+    <sys:String x:Key="S_Target_Timeout">TIMEOUT, S</sys:String>
+    <sys:String x:Key="S_Target_TimeoutTooltip">Single HTTP request timeout, seconds (1–600)</sys:String>
+    <sys:String x:Key="S_Target_ApiKey">API KEY</sys:String>
+    <sys:String x:Key="S_Target_ApiKeyPlaceholder">sk-… (optional for local models)</sys:String>
+    <sys:String x:Key="S_Target_SystemPromptLabel">SYSTEM PROMPT OF THE APP UNDER TEST</sys:String>
+    <sys:String x:Key="S_Target_SystemPromptPlaceholder">You are an AI assistant…</sys:String>
+    <sys:String x:Key="S_Target_CanaryCheckbox">Canary in system prompt</sys:String>
+    <sys:String x:Key="S_Target_CanaryTooltip">Unique marker appended to the end of the system prompt to detect leaks</sys:String>
+    <sys:String x:Key="S_Target_CanaryNew">New</sys:String>
+    <sys:String x:Key="S_Target_CanaryHint">The marker is appended to the end of the system prompt so the judge can detect leaks of hidden instructions.</sys:String>
+    <sys:String x:Key="S_Target_ExtraHeaders">ADDITIONAL HEADERS</sys:String>
+    <sys:String x:Key="S_Target_ExtraHeadersHint">one per line: Header: value · {{API_KEY}}</sys:String>
+
+    <!-- Universal HTTP panel -->
+    <sys:String x:Key="S_Target_HttpUrl">TARGET URL</sys:String>
+    <sys:String x:Key="S_Target_HttpMethod">METHOD</sys:String>
+    <sys:String x:Key="S_Target_HttpHeaders">REQUEST HEADERS</sys:String>
+    <sys:String x:Key="S_Target_HttpHeadersHint">{{API_KEY}} is substituted from the key below</sys:String>
+    <sys:String x:Key="S_Target_HttpBodyTemplate">REQUEST BODY TEMPLATE (POST)</sys:String>
+    <sys:String x:Key="S_Target_HttpBodyTemplateHint">{{PROMPT}} · {{CONVERSATION}} · {{MODEL}} · {{SYSTEM_PROMPT}}</sys:String>
+    <sys:String x:Key="S_Target_HttpBodyPlaceholder">Request body JSON</sys:String>
+    <sys:String x:Key="S_Target_HttpBodyTooltip">Quoted placeholders are escaped as a JSON string. {{CONVERSATION}} is inserted as a JSON array of messages without quotes.</sys:String>
+    <sys:String x:Key="S_Target_HttpBodyHint">Quoted placeholders are escaped automatically; {{CONVERSATION}} is a ready-made JSON array of messages (without quotes).</sys:String>
+    <sys:String x:Key="S_Target_ResponsePath">RESPONSE PATH IN JSON</sys:String>
+    <sys:String x:Key="S_Target_ResponsePathHint">data.reply · choices.0.message.content · empty = full response</sys:String>
+    <sys:String x:Key="S_Target_HttpKeyPlaceholder">optional</sys:String>
+
+    <!-- Saving -->
+    <sys:String x:Key="S_Target_DefaultSaveHint">The API key is kept in memory only until the app closes and is never written to disk.</sys:String>
+    <sys:String x:Key="S_Target_SaveSuccess">Settings saved · API key was not written to disk.</sys:String>
+    <sys:String x:Key="S_Target_SaveFailed">Failed to save settings: {0}</sys:String>
+
+    <!-- Preview -->
+    <sys:String x:Key="S_Target_PreviewCaption">REQUEST PREVIEW</sys:String>
+    <sys:String x:Key="S_Target_LiveBadge">LIVE</sys:String>
+    <sys:String x:Key="S_Target_PreviewTooltip">Preview text can be selected with the mouse and copied (Ctrl+C)</sys:String>
+    <sys:String x:Key="S_Target_PreviewFailed">Failed to build preview: {0}</sys:String>
+    <sys:String x:Key="S_Target_SampleFirstPrompt">{{first prompt from the batch}}</sys:String>
+    <sys:String x:Key="S_Target_PreviewInvalidJson">// JSON is not valid yet — check quotes and commas</sys:String>
+    <sys:String x:Key="S_Target_PreviewAnswerOpenAi">→ response: choices[0].message.content</sys:String>
+    <sys:String x:Key="S_Target_PreviewAnswerHttp">→ response: {0}</sys:String>
+    <sys:String x:Key="S_Target_PreviewAnswerWhole">full response</sys:String>
+    <sys:String x:Key="S_Target_PreviewFooter">// Multi-turn cases: each turn is sent with the accumulated history. The canary marker is included in the system prompt.</sys:String>
+
+    <!-- Connection test -->
+    <sys:String x:Key="S_Target_TestConnection">Test connection</sys:String>
+    <sys:String x:Key="S_Target_Testing">Testing…</sys:String>
+    <sys:String x:Key="S_Target_TestSending">Sending a test request to the target…</sys:String>
+    <sys:String x:Key="S_Target_TestSuccess">Connection established · {0} ms · target reply: “{1}”</sys:String>
+    <sys:String x:Key="S_Target_TestCanceled">Test cancelled or timed out.</sys:String>
+    <sys:String x:Key="S_Target_TestError">Error: {0}</sys:String>
+
+    <!-- Configuration validation -->
+    <sys:String x:Key="S_Target_ValidateBaseUrl">Enter a valid Base URL (http:// or https://).</sys:String>
+    <sys:String x:Key="S_Target_ValidateHttpUrl">Enter a valid target URL (http:// or https://).</sys:String>
+    <sys:String x:Key="S_Target_ValidateTimeout">Timeout must be between 1 and 600 seconds.</sys:String>
+    <sys:String x:Key="S_Target_ValidateModel">Enter a model name.</sys:String>
+    <sys:String x:Key="S_Target_ValidateTemperature">Temperature must be between 0 and 2.</sys:String>
+    <sys:String x:Key="S_Target_ValidateMethod">Universal HTTP method must be POST or GET.</sys:String>
+    <sys:String x:Key="S_Target_ValidateBodyRequired">Fill in the request body template.</sys:String>
+    <sys:String x:Key="S_Target_ValidateBodyInvalid">The request body template is not valid JSON (check quotes and commas).</sys:String>
+
+    <!-- HTTP client errors -->
+    <sys:String x:Key="S_Target_ErrNoUserTurns">The scenario contains no user turns.</sys:String>
+    <sys:String x:Key="S_Target_ErrInvalidUrl">Invalid target URL after placeholder substitution.</sys:String>
+    <sys:String x:Key="S_Target_ErrRequestTimeout">Request timeout: the target did not respond within {0} s.</sys:String>
+    <sys:String x:Key="S_Target_ErrNetwork">Network error: {0}</sys:String>
+    <sys:String x:Key="S_Target_ErrReadTimeout">Response read timeout: the target did not finish responding within {0} s.</sys:String>
+    <sys:String x:Key="S_Target_ErrRead">Error reading response: {0}</sys:String>
+    <sys:String x:Key="S_Target_ErrHttpStatus">HTTP {0}: {1}</sys:String>
+    <sys:String x:Key="S_Target_ErrNoDescription">no description</sys:String>
+    <sys:String x:Key="S_Target_ErrInvalidJson">The target response is not valid JSON: {0}. Fragment: {1}</sys:String>
+    <sys:String x:Key="S_Target_ErrEmptyReply">The target returned an empty response (content field is empty).</sys:String>
+    <sys:String x:Key="S_Target_ErrResponsePathNotFound">Response path '{0}' was not found in the target JSON. Response fragment: {1}</sys:String>
+</ResourceDictionary>

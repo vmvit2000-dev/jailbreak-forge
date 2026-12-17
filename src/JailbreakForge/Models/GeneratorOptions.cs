@@ -32,4 +32,7 @@ public sealed class AppSettings
     public List<string> SelectedTechniqueIds { get; set; } = new();
     public List<string> SelectedProbeIds { get; set; } = new();
     public LayoutSettings Layout { get; set; } = new();
+
+    /// <summary>Язык интерфейса: "RU" или "EN". Пустая строка — автоопределение по языку системы.</summary>
+    public string AppLanguage { get; set; } = string.Empty;
 }

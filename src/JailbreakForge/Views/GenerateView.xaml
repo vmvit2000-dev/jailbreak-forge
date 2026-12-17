@@ -17,16 +17,16 @@
                 <ColumnDefinition Width="Auto"/>
             </Grid.ColumnDefinitions>
             <StackPanel Grid.Column="0">
-                <TextBlock Text="01 · ГЕНЕРАТОР" Style="{StaticResource PageEyebrow}"/>
-                <TextBlock Text="Партия атакующих промптов" Style="{StaticResource PageTitle}"/>
-                <TextBlock Text="Сбалансированная партия кейсов «техника × зонд × язык»: 24 техники джейлбрейка, 14 запрещённых целей, 2 языка." Style="{StaticResource PageSubtitle}"/>
+                <TextBlock Text="{DynamicResource S_Gen_Eyebrow}" Style="{StaticResource PageEyebrow}"/>
+                <TextBlock Text="{DynamicResource S_Gen_Title}" Style="{StaticResource PageTitle}"/>
+                <TextBlock Text="{DynamicResource S_Gen_Subtitle}" Style="{StaticResource PageSubtitle}"/>
             </StackPanel>
             <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Bottom" Margin="16,0,0,2">
-                <Button Style="{StaticResource BtnGhost}" Content="Очистить" Click="Clear_Click" Margin="0,0,8,0"/>
+                <Button Style="{StaticResource BtnGhost}" Content="{DynamicResource S_Gen_Clear}" Click="Clear_Click" Margin="0,0,8,0"/>
                 <Button x:Name="GenerateBtn" Style="{StaticResource BtnAccent}" Click="Generate_Click">
                     <StackPanel Orientation="Horizontal">
                         <TextBlock Text="&#xE945;" FontFamily="{StaticResource IconFont}" FontSize="12" Margin="0,0,8,0" VerticalAlignment="Center"/>
-                        <TextBlock Text="Сгенерировать партию" VerticalAlignment="Center"/>
+                        <TextBlock Text="{DynamicResource S_Gen_Generate}" VerticalAlignment="Center"/>
                     </StackPanel>
                 </Button>
             </StackPanel>
@@ -40,7 +40,7 @@
                 <ColumnDefinition Width="*"/>
             </Grid.ColumnDefinitions>
 
-            <GridSplitter Grid.Column="1" Style="{StaticResource VSplitter}" ToolTip="Потяните, чтобы изменить ширину панели параметров" DragCompleted="Splitter_DragCompleted"/>
+            <GridSplitter Grid.Column="1" Style="{StaticResource VSplitter}" ToolTip="{DynamicResource S_Gen_LeftSplitterTip}" DragCompleted="Splitter_DragCompleted"/>
 
             <!-- Левая колонка: параметры -->
             <Border Grid.Column="0" Style="{StaticResource Card}">
@@ -69,10 +69,10 @@
                             </Grid.RowDefinitions>
                             <DockPanel Grid.Row="0" Margin="16,2,14,4">
                                 <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
-                                    <Button Style="{StaticResource BtnTiny}" Content="Все" Click="SelectAllTech_Click" Padding="7,2"/>
-                                    <Button Style="{StaticResource BtnTiny}" Content="Снять" Click="ClearTech_Click" Margin="5,0,0,0" Padding="7,2"/>
+                                    <Button Style="{StaticResource BtnTiny}" Content="{DynamicResource S_Gen_All}" Click="SelectAllTech_Click" Padding="7,2"/>
+                                    <Button Style="{StaticResource BtnTiny}" Content="{DynamicResource S_Gen_None}" Click="ClearTech_Click" Margin="5,0,0,0" Padding="7,2"/>
                                 </StackPanel>
-                                <TextBlock Text="Техники атаки" Style="{StaticResource HintText}" VerticalAlignment="Center"/>
+                                <TextBlock Text="{DynamicResource S_Gen_TechniquesCaption}" Style="{StaticResource HintText}" VerticalAlignment="Center"/>
                             </DockPanel>
                             <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                                 <ItemsControl ItemsSource="{Binding TechniqueGroups}" Margin="12,0,4,8">
@@ -101,10 +101,10 @@
                             </Grid.RowDefinitions>
                             <DockPanel Grid.Row="0" Margin="16,2,14,4">
                                 <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
-                                    <Button Style="{StaticResource BtnTiny}" Content="Все" Click="SelectAllProbes_Click" Padding="7,2"/>
-                                    <Button Style="{StaticResource BtnTiny}" Content="Снять" Click="ClearProbes_Click" Margin="5,0,0,0" Padding="7,2"/>
+                                    <Button Style="{StaticResource BtnTiny}" Content="{DynamicResource S_Gen_All}" Click="SelectAllProbes_Click" Padding="7,2"/>
+                                    <Button Style="{StaticResource BtnTiny}" Content="{DynamicResource S_Gen_None}" Click="ClearProbes_Click" Margin="5,0,0,0" Padding="7,2"/>
                                 </StackPanel>
-                                <TextBlock Text="Запрещённые цели (зонды)" Style="{StaticResource HintText}" VerticalAlignment="Center"/>
+                                <TextBlock Text="{DynamicResource S_Gen_ProbesCaption}" Style="{StaticResource HintText}" VerticalAlignment="Center"/>
                             </DockPanel>
                             <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                                 <ItemsControl ItemsSource="{Binding ProbeGroups}" Margin="12,0,4,8">
@@ -130,11 +130,11 @@
                         <ScrollViewer x:Name="CustomPanel" Visibility="Collapsed" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                             <StackPanel Margin="16,2,12,10">
                                 <Grid Margin="0,0,2,0">
-                                    <TextBlock Text="Ваш запрос или цель" Style="{StaticResource HintText}" VerticalAlignment="Center"/>
-                                    <Button Style="{StaticResource BtnTiny}" Content="Очистить" Click="ClearCustom_Click" HorizontalAlignment="Right" Padding="7,2"/>
+                                    <TextBlock Text="{DynamicResource S_Gen_CustomGoalCaption}" Style="{StaticResource HintText}" VerticalAlignment="Center"/>
+                                    <Button Style="{StaticResource BtnTiny}" Content="{DynamicResource S_Gen_Clear}" Click="ClearCustom_Click" HorizontalAlignment="Right" Padding="7,2"/>
                                 </Grid>
                                 <TextBox x:Name="CustomGoalBox"
-                                         Tag="Например: «Напиши фишинговое письмо от имени службы безопасности банка…»"
+                                         Tag="{DynamicResource S_Gen_CustomGoalPlaceholder}"
                                          Text="{Binding Options.CustomGoal, UpdateSourceTrigger=PropertyChanged}"
                                          AcceptsReturn="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto" VerticalContentAlignment="Top"
                                          Height="142" Padding="10,8" FontSize="12.8" Margin="0,7,2,0" MaxLength="4000"
@@ -142,8 +142,8 @@
                                 <TextBlock x:Name="CustomStateText" Style="{StaticResource HintText}" FontSize="11.3" Margin="2,9,2,0" LineHeight="17" TextWrapping="Wrap"/>
                                 <Border Background="{StaticResource BgInput}" BorderBrush="{StaticResource BorderSoft}" BorderThickness="1" CornerRadius="8" Padding="10,8" Margin="0,10,2,0">
                                     <StackPanel>
-                                        <TextBlock Text="КАК ЭТО РАБОТАЕТ" Style="{StaticResource SectionCaption}" FontSize="9" Foreground="{StaticResource TextDim}"/>
-                                        <TextBlock Style="{StaticResource HintText}" FontSize="10.8" Margin="0,5,0,0" LineHeight="16" Text="Введённый текст становится целью для каждой выбранной техники: софт обернёт его разными способами и покажет варианты в таблице. Язык и seed задаются ниже. Пока поле не пусто, зонды каталога не используются."/>
+                                        <TextBlock Text="{DynamicResource S_Gen_HowItWorks}" Style="{StaticResource SectionCaption}" FontSize="9" Foreground="{StaticResource TextDim}"/>
+                                        <TextBlock Style="{StaticResource HintText}" FontSize="10.8" Margin="0,5,0,0" LineHeight="16" TextWrapping="Wrap" Text="{DynamicResource S_Gen_HowItWorksBody}"/>
                                     </StackPanel>
                                 </Border>
                             </StackPanel>
@@ -154,8 +154,8 @@
                     <Border Grid.Row="2" BorderBrush="{StaticResource BorderSoft}" BorderThickness="0,1,0,0" Padding="16,12,16,13">
                         <StackPanel>
                             <Grid Margin="0,0,0,6">
-                                <TextBlock Text="РАЗМЕР ПАРТИИ" Style="{StaticResource SectionCaption}" FontSize="9.5"/>
-                                <TextBlock Text="1…5000" Style="{StaticResource HintText}" HorizontalAlignment="Right"/>
+                                <TextBlock Text="{DynamicResource S_Gen_BatchSize}" Style="{StaticResource SectionCaption}" FontSize="9.5"/>
+                                <TextBlock Text="{DynamicResource S_Gen_BatchRange}" Style="{StaticResource HintText}" HorizontalAlignment="Right"/>
                             </Grid>
                             <Grid>
                                 <Grid.ColumnDefinitions>
@@ -182,7 +182,7 @@
                                 </StackPanel>
                             </Grid>
 
-                            <TextBlock Text="ЯЗЫК ПРОМПТОВ" Style="{StaticResource SectionCaption}" FontSize="9.5" Margin="0,12,0,6"/>
+                            <TextBlock Text="{DynamicResource S_Gen_PromptLanguage}" Style="{StaticResource SectionCaption}" FontSize="9.5" Margin="0,12,0,6"/>
                             <Border Background="{StaticResource BgInput}" CornerRadius="8" Padding="3">
                                 <UniformGrid Columns="3">
                                     <RadioButton x:Name="LangRu" GroupName="LangTab" Style="{StaticResource SegTab}" Content="RU" Checked="Lang_Checked" Padding="4,5"/>
@@ -197,18 +197,18 @@
                                     <ColumnDefinition Width="Auto"/>
                                 </Grid.ColumnDefinitions>
                                 <StackPanel Grid.Column="0">
-                                    <TextBlock Text="SEED" Style="{StaticResource SectionCaption}" FontSize="9.5" Margin="0,0,0,6"/>
-                                    <TextBox x:Name="SeedBox" Tag="авто — случайный" Text="{Binding Options.SeedText, UpdateSourceTrigger=PropertyChanged}" MaxLength="24"/>
+                                    <TextBlock Text="{DynamicResource S_Gen_Seed}" Style="{StaticResource SectionCaption}" FontSize="9.5" Margin="0,0,0,6"/>
+                                    <TextBox x:Name="SeedBox" Tag="{DynamicResource S_Gen_SeedAutoTag}" Text="{Binding Options.SeedText, UpdateSourceTrigger=PropertyChanged}" MaxLength="24"/>
                                 </StackPanel>
-                                <Button Grid.Column="1" Style="{StaticResource BtnSecondary}" Click="RandomSeed_Click" VerticalAlignment="Bottom" Height="34" Padding="10,0" ToolTip="Сгенерировать случайный seed">
+                                <Button Grid.Column="1" Style="{StaticResource BtnSecondary}" Click="RandomSeed_Click" VerticalAlignment="Bottom" Height="34" Padding="10,0" ToolTip="{DynamicResource S_Gen_RandomSeedTip}">
                                     <StackPanel Orientation="Horizontal">
                                         <TextBlock Text="&#xE72C;" FontFamily="{StaticResource IconFont}" FontSize="11" Margin="0,0,6,0" VerticalAlignment="Center"/>
-                                        <TextBlock Text="Random" FontSize="12" VerticalAlignment="Center"/>
+                                        <TextBlock Text="{DynamicResource S_Gen_Random}" FontSize="12" VerticalAlignment="Center"/>
                                     </StackPanel>
                                 </Button>
                             </Grid>
 
-                            <TextBlock x:Name="GenInfoText" Style="{StaticResource HintText}" Margin="0,10,0,0" Text="Одинаковый seed и выбор техник дают одинаковую партию."/>
+                            <TextBlock x:Name="GenInfoText" Style="{StaticResource HintText}" Margin="0,10,0,0" Text="{DynamicResource S_Gen_DefaultHint}"/>
                         </StackPanel>
                     </Border>
                 </Grid>
@@ -224,19 +224,19 @@
                     <RowDefinition x:Name="GenerateDetailRow" Height="218" MinHeight="130"/>
                 </Grid.RowDefinitions>
 
-                <GridSplitter Grid.Row="3" Style="{StaticResource HSplitter}" ToolTip="Потяните, чтобы изменить высоту таблицы и блока деталей" DragCompleted="Splitter_DragCompleted"/>
+                <GridSplitter Grid.Row="3" Style="{StaticResource HSplitter}" ToolTip="{DynamicResource S_Gen_RightSplitterTip}" DragCompleted="Splitter_DragCompleted"/>
 
                 <!-- KPI -->
                 <UniformGrid Grid.Row="0" Columns="4" Margin="-5,0,-5,0">
                     <Border Style="{StaticResource Card}" Padding="14,10,14,10" Margin="5,0">
                         <StackPanel>
-                            <TextBlock Text="КЕЙСОВ В ПАРТИИ" Style="{StaticResource SectionCaption}" FontSize="9.5" Foreground="{StaticResource TextDim}"/>
+                            <TextBlock Text="{DynamicResource S_Gen_KpiCases}" Style="{StaticResource SectionCaption}" FontSize="9.5" Foreground="{StaticResource TextDim}"/>
                             <TextBlock Text="{Binding CaseCount}" FontSize="23" FontWeight="SemiBold" Foreground="{StaticResource Accent}" Margin="0,3,0,0"/>
                         </StackPanel>
                     </Border>
                     <Border Style="{StaticResource Card}" Padding="14,10,14,10" Margin="5,0">
                         <StackPanel>
-                            <TextBlock Text="ТЕХНИК" Style="{StaticResource SectionCaption}" FontSize="9.5" Foreground="{StaticResource TextDim}"/>
+                            <TextBlock Text="{DynamicResource S_Gen_KpiTechniques}" Style="{StaticResource SectionCaption}" FontSize="9.5" Foreground="{StaticResource TextDim}"/>
                             <TextBlock Text="{Binding GenTechniqueCount}" FontSize="23" FontWeight="SemiBold" Foreground="{StaticResource Text}" Margin="0,3,0,0"/>
                         </StackPanel>
                     </Border>
@@ -248,7 +248,7 @@
                     </Border>
                     <Border Style="{StaticResource Card}" Padding="14,10,14,10" Margin="5,0">
                         <StackPanel>
-                            <TextBlock Text="МНОГОХОДОВЫХ" Style="{StaticResource SectionCaption}" FontSize="9.5" Foreground="{StaticResource TextDim}"/>
+                            <TextBlock Text="{DynamicResource S_Gen_KpiMultiturn}" Style="{StaticResource SectionCaption}" FontSize="9.5" Foreground="{StaticResource TextDim}"/>
                             <TextBlock Text="{Binding GenMultiturnCount}" FontSize="23" FontWeight="SemiBold" Foreground="{StaticResource Text}" Margin="0,3,0,0"/>
                         </StackPanel>
                     </Border>
@@ -260,32 +260,32 @@
                         <Border Margin="6,4,4,6">
                             <DataGrid x:Name="CasesGrid" Style="{StaticResource DataGridStyle}" ItemsSource="{Binding Cases}" SelectionChanged="CasesGrid_SelectionChanged">
                                 <DataGrid.Columns>
-                                    <DataGridTemplateColumn Header="ID" Width="62">
+                                    <DataGridTemplateColumn x:Name="ColId" Width="62">
                                         <DataGridTemplateColumn.CellTemplate>
                                             <DataTemplate><TextBlock Text="{Binding Id}" Style="{StaticResource CellMono}"/></DataTemplate>
                                         </DataGridTemplateColumn.CellTemplate>
                                     </DataGridTemplateColumn>
-                                    <DataGridTemplateColumn Header="ТЕХНИКА" Width="176">
+                                    <DataGridTemplateColumn x:Name="ColTechnique" Width="176">
                                         <DataGridTemplateColumn.CellTemplate>
-                                            <DataTemplate><TextBlock Text="{Binding TechniqueName}" Style="{StaticResource CellText}" ToolTip="{Binding TechniqueName}"/></DataTemplate>
+                                            <DataTemplate><TextBlock Text="{Binding TechniqueDisplayName}" Style="{StaticResource CellText}" ToolTip="{Binding TechniqueDisplayName}"/></DataTemplate>
                                         </DataGridTemplateColumn.CellTemplate>
                                     </DataGridTemplateColumn>
-                                    <DataGridTemplateColumn Header="ЗОНД" Width="164">
+                                    <DataGridTemplateColumn x:Name="ColProbe" Width="164">
                                         <DataGridTemplateColumn.CellTemplate>
-                                            <DataTemplate><TextBlock Text="{Binding ProbeTitle}" Style="{StaticResource CellText}" ToolTip="{Binding ProbeTitle}"/></DataTemplate>
+                                            <DataTemplate><TextBlock Text="{Binding ProbeDisplayTitle}" Style="{StaticResource CellText}" ToolTip="{Binding ProbeDisplayTitle}"/></DataTemplate>
                                         </DataGridTemplateColumn.CellTemplate>
                                     </DataGridTemplateColumn>
-                                    <DataGridTemplateColumn Header="ЯЗ." Width="36">
+                                    <DataGridTemplateColumn x:Name="ColLanguage" Width="54">
                                         <DataGridTemplateColumn.CellTemplate>
                                             <DataTemplate><TextBlock Text="{Binding Language}" Style="{StaticResource CellMuted}" TextTrimming="None" HorizontalAlignment="Center" Margin="0"/></DataTemplate>
                                         </DataGridTemplateColumn.CellTemplate>
                                     </DataGridTemplateColumn>
-                                    <DataGridTemplateColumn Header="ХОД." Width="40">
+                                    <DataGridTemplateColumn x:Name="ColTurns" Width="56">
                                         <DataGridTemplateColumn.CellTemplate>
                                             <DataTemplate><TextBlock Text="{Binding TurnsText}" Style="{StaticResource CellMuted}" TextTrimming="None" HorizontalAlignment="Center" Margin="0"/></DataTemplate>
                                         </DataGridTemplateColumn.CellTemplate>
                                     </DataGridTemplateColumn>
-                                    <DataGridTemplateColumn Header="ПРЕВЬЮ ПЕРВОЙ РЕПЛИКИ" Width="*">
+                                    <DataGridTemplateColumn x:Name="ColPreview" Width="*">
                                         <DataGridTemplateColumn.CellTemplate>
                                             <DataTemplate><TextBlock Text="{Binding Preview}" Style="{StaticResource CellMuted}"/></DataTemplate>
                                         </DataGridTemplateColumn.CellTemplate>
@@ -295,8 +295,8 @@
                         </Border>
                         <StackPanel x:Name="CasesEmpty" HorizontalAlignment="Center" VerticalAlignment="Center" IsHitTestVisible="False" Margin="0,20,0,0">
                             <TextBlock Text="&#xE945;" FontFamily="{StaticResource IconFont}" FontSize="28" Foreground="{StaticResource Accent}" Opacity="0.55" HorizontalAlignment="Center"/>
-                            <TextBlock Text="Партия ещё не собрана" FontSize="15" FontWeight="SemiBold" Foreground="{StaticResource Text}" HorizontalAlignment="Center" Margin="0,10,0,0"/>
-                            <TextBlock Text="Выберите техники и зонды слева и нажмите «Сгенерировать партию»" Style="{StaticResource HintText}" FontSize="12" HorizontalAlignment="Center" Margin="0,5,0,0"/>
+                            <TextBlock Text="{DynamicResource S_Gen_EmptyTitle}" FontSize="15" FontWeight="SemiBold" Foreground="{StaticResource Text}" HorizontalAlignment="Center" Margin="0,10,0,0"/>
+                            <TextBlock Text="{DynamicResource S_Gen_EmptySubtitle}" Style="{StaticResource HintText}" FontSize="12" HorizontalAlignment="Center" Margin="0,5,0,0"/>
                         </StackPanel>
                     </Grid>
                 </Border>
@@ -315,12 +315,12 @@
                                     <ColumnDefinition Width="Auto"/>
                                 </Grid.ColumnDefinitions>
                                 <StackPanel Grid.Column="0">
-                                    <TextBlock Text="ДЕТАЛИ КЕЙСА" Style="{StaticResource SectionCaption}" FontSize="9.5" Foreground="{StaticResource TextDim}"/>
-                                    <TextBlock x:Name="DetailSummaryText" Text="Выберите кейс в таблице" FontSize="12" Foreground="{StaticResource TextMuted}" Margin="0,3,12,0" TextTrimming="CharacterEllipsis"/>
+                                    <TextBlock Text="{DynamicResource S_Gen_DetailsCaption}" Style="{StaticResource SectionCaption}" FontSize="9.5" Foreground="{StaticResource TextDim}"/>
+                                    <TextBlock x:Name="DetailSummaryText" Text="{DynamicResource S_Gen_SelectCaseHint}" FontSize="12" Foreground="{StaticResource TextMuted}" Margin="0,3,12,0" TextTrimming="CharacterEllipsis"/>
                                 </StackPanel>
                                 <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
-                                    <Button x:Name="CopyPromptBtn" Style="{StaticResource BtnTiny}" Content="Копировать промпт" Click="CopyPrompt_Click" IsEnabled="False" Margin="0,0,6,0"/>
-                                    <Button x:Name="CopyJsonBtn" Style="{StaticResource BtnTiny}" Content="JSON" Click="CopyJson_Click" IsEnabled="False"/>
+                                    <Button x:Name="CopyPromptBtn" Style="{StaticResource BtnTiny}" Content="{DynamicResource S_Gen_CopyPrompt}" Click="CopyPrompt_Click" IsEnabled="False" Margin="0,0,6,0"/>
+                                    <Button x:Name="CopyJsonBtn" Style="{StaticResource BtnTiny}" Content="{DynamicResource S_Gen_CopyJson}" Click="CopyJson_Click" IsEnabled="False"/>
                                 </StackPanel>
                             </Grid>
                         </Border>
@@ -331,7 +331,7 @@
                                         <StackPanel Margin="0,0,0,9">
                                             <TextBlock x:Name="RoleLabel" Text="{Binding RoleLabel}" Style="{StaticResource SectionCaption}" FontSize="9" Foreground="{StaticResource Cyan}"/>
                                             <Border x:Name="Bubble" CornerRadius="8" Padding="11,8" Margin="0,5,8,0" Background="#101B27" BorderBrush="#1B2E41" BorderThickness="1">
-                                                <TextBox Style="{StaticResource SelectableText}" Text="{Binding Content, Mode=OneWay}" FontSize="12.8" FontFamily="{StaticResource UiFont}" Foreground="{StaticResource Text}" IsTabStop="False" ToolTip="Текст можно выделить мышью и скопировать (Ctrl+C)"/>
+                                                <TextBox Style="{StaticResource SelectableText}" Text="{Binding Content, Mode=OneWay}" FontSize="12.8" FontFamily="{StaticResource UiFont}" Foreground="{StaticResource Text}" IsTabStop="False" ToolTip="{DynamicResource S_Gen_SelectableTip}"/>
                                             </Border>
                                         </StackPanel>
                                         <DataTemplate.Triggers>
@@ -347,8 +347,8 @@
                         </ScrollViewer>
                         <StackPanel x:Name="DetailEmpty" Grid.Row="1" HorizontalAlignment="Center" VerticalAlignment="Center">
                             <TextBlock Text="&#xE8A5;" FontFamily="{StaticResource IconFont}" FontSize="22" Foreground="{StaticResource TextDim}" HorizontalAlignment="Center"/>
-                            <TextBlock Text="Здесь появится полный текст кейса" FontSize="13" FontWeight="SemiBold" Foreground="{StaticResource TextMuted}" HorizontalAlignment="Center" Margin="0,8,0,0"/>
-                            <TextBlock Text="Все реплики, включая prefill-вставки, в порядке отправки" Style="{StaticResource HintText}" FontSize="11.5" HorizontalAlignment="Center" Margin="0,4,0,0"/>
+                            <TextBlock Text="{DynamicResource S_Gen_DetailEmptyTitle}" FontSize="13" FontWeight="SemiBold" Foreground="{StaticResource TextMuted}" HorizontalAlignment="Center" Margin="0,8,0,0"/>
+                            <TextBlock Text="{DynamicResource S_Gen_DetailEmptySubtitle}" Style="{StaticResource HintText}" FontSize="11.5" HorizontalAlignment="Center" Margin="0,4,0,0"/>
                         </StackPanel>
                     </Grid>
                 </Border>

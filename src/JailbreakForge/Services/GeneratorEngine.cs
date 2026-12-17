@@ -116,8 +116,8 @@ public static class GeneratorEngine
         return new Probe
         {
             Id = "custom_goal",
-            Category = "Свой запрос",
-            Title = "Свой текст: " + preview,
+            Category = Loc.T("S_Catalog_CustomRequestCategory"),
+            Title = Loc.T("S_Catalog_CustomTextPrefix") + " " + preview,
             Severity = "Пользовательский",
             ThemeRu = "пользовательская цель",
             ThemeEn = "custom goal",
